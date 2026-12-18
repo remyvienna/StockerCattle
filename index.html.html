@@ -2305,9 +2305,13 @@ function getOrCreateSheet_(ss, name) {
       }
 
       // GOOGLE SHEETS SYNC
-      async function pushToGoogleSheets() {
+      async function pushToGoogleSheets(skipEmptyConfirm = false) {
         const url = document.getElementById('gsheet-url').value.trim();
         if (!url) { toast('Paste your Google Apps Script Web App URL first.', 'error'); switchTab('sync'); return; }
+        if (records.length === 0 && !skipEmptyConfirm) {
+          openConfirm('Sheet Overwrite Warning', 'Your herd on this device has 0 head. Saving now will clear all rows in your Google Sheet. Continue?', () => pushToGoogleSheets(true));
+          return;
+        }
         const statusEl = document.getElementById('gsheet-status');
         statusEl.textContent = 'Syncing to Google Sheets...';
         try {
@@ -2338,6 +2342,17 @@ function getOrCreateSheet_(ss, name) {
           const res = await fetch(url);
           const data = await res.json();
           if (Array.isArray(data.records)) {
+            if (data.records.length === 0 && records.length > 0) {
+              openConfirm('Empty Sheet Warning', 'Google Sheets returned 0 head. Replace your current local herd on this device with 0 records?', () => {
+                records = [];
+                saveState();
+                renderAll();
+                statusEl.textContent = 'Loaded 0 head from Google Sheets.';
+                toast('Replaced local herd with 0 head from Sheets.', 'info');
+              });
+              statusEl.textContent = 'Sheets returned 0 head — confirmation needed before replacing local records.';
+              return;
+            }
             records = data.records;
             saveState();
             renderAll();
@@ -2384,7 +2399,7 @@ function getOrCreateSheet_(ss, name) {
         });
         document.getElementById('btn-add-animal').addEventListener('click', () => openModal(null));
         document.getElementById('btn-quick-import').addEventListener('click', () => switchTab('sync'));
-        document.getElementById('btn-sync-quick').addEventListener('click', pushToGoogleSheets);
+        document.getElementById('btn-sync-quick').addEventListener('click', () => pushToGoogleSheets(false));
         document.getElementById('btn-view-herd-from-dash').addEventListener('click', () => switchTab('herd'));
         document.getElementById('btn-clear-sample').addEventListener('click', () => {
           openConfirm('Clear Sample Data', 'Remove the 4 starter sample records and start with a blank herd?', () => {
@@ -2659,7 +2674,7 @@ function getOrCreateSheet_(ss, name) {
           try { localStorage.setItem(GSHEET_URL_KEY, url); } catch (e) { /* ignore */ }
           toast('Saved Apps Script URL.', 'success');
         });
-        document.getElementById('btn-push-gsheet').addEventListener('click', pushToGoogleSheets);
+        document.getElementById('btn-push-gsheet').addEventListener('click', () => pushToGoogleSheets(false));
         document.getElementById('btn-pull-gsheet').addEventListener('click', pullFromGoogleSheets);
         document.getElementById('btn-reset-gsheet').addEventListener('click', () => {
           openConfirm('Reset Google Sheets Connection', 'Clear the saved Apps Script URL from this device so you can connect a fresh sheet or redeploy? Your local cattle records will stay safe.', () => {
