@@ -655,9 +655,41 @@
               <label for="f-purchase-total" class="block text-xs font-medium text-stone-700 mb-1">Total Purchase Price ($)</label>
               <input id="f-purchase-total" type="number" step="0.01" min="0" placeholder="Auto-calc" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg font-semibold bg-stone-50" />
             </div>
+            <div class="col-span-2 sm:col-span-3 bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ranch-800">Feed, Supplement &amp; Grain Breakdown</span>
+                <span class="text-[11px] text-stone-500">Auto-sums into Total Feed Cost</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="sm:col-span-2">
+                  <label for="f-feed-type" class="block text-[11px] font-medium text-stone-700 mb-1">Type of Feed</label>
+                  <input id="f-feed-type" type="text" placeholder="e.g. Alfalfa / Grass Hay" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white" />
+                </div>
+                <div>
+                  <label for="f-feed-price" class="block text-[11px] font-medium text-stone-700 mb-1">Feed Price ($)</label>
+                  <input id="f-feed-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white feed-part" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="f-supplement-type" class="block text-[11px] font-medium text-stone-700 mb-1">Supplement Type</label>
+                  <input id="f-supplement-type" type="text" placeholder="e.g. Mineral tub / Protein block" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white" />
+                </div>
+                <div>
+                  <label for="f-supplement-price" class="block text-[11px] font-medium text-stone-700 mb-1">Supplement Price ($)</label>
+                  <input id="f-supplement-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white feed-part" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="f-grain-type" class="block text-[11px] font-medium text-stone-700 mb-1">Grain Type</label>
+                  <input id="f-grain-type" type="text" placeholder="e.g. Rolled corn / Grower ration" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white" />
+                </div>
+                <div>
+                  <label for="f-grain-price" class="block text-[11px] font-medium text-stone-700 mb-1">Grain Price ($)</label>
+                  <input id="f-grain-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white feed-part" />
+                </div>
+              </div>
+            </div>
             <div>
               <label for="f-feed-cost" class="block text-xs font-medium text-stone-700 mb-1">Total Feed Cost ($)</label>
-              <input id="f-feed-cost" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
+              <input id="f-feed-cost" type="number" step="0.01" min="0" readonly placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-lg bg-stone-100 text-stone-800 font-semibold" />
             </div>
             <div>
               <label for="f-dof-override" class="block text-xs font-medium text-stone-700 mb-1">Days on Feed (override)</label>
@@ -834,7 +866,7 @@ function doPost(e) {
     'Purchase Date','Purchase Sale Yard','Back Tag Number','Sex', 'Retained for Breeding','Retained for Breeding','Purchase Wt (lb)',
     'Purchase $/lb','Total Purchase Price','Breed','Color','Description','Horns',
     'Sale Date','Sale Wt (lb)','Sale $/lb','Sale Price','Sale Commission',
-    'Days on Feed','Weight Gain (lb)','Feed Cost','Total Worming Cost','Total Med Cost',
+    'Days on Feed','Weight Gain (lb)','Feed Type','Feed Price','Supplement Type','Supplement Price','Grain Type','Grain Price','Feed Cost','Total Worming Cost','Total Med Cost',
     'Total Lease Earned','Profit (Med/Worm/Feed)','Profit (+ Lease)',
     'Death Loss','Death Loss Price','Salvage','Salvage Price','Salvage Reason','Sickness Notes'
   ];
@@ -847,7 +879,7 @@ function doPost(e) {
     r.purchaseDate, r.purchaseYard, r.backTag, r.sex, r.retainedForBreeding ? 'Yes' : 'No', r.purchaseWt,
     r.purchasePriceLb, r.purchaseTotal, r.breed, r.color, r.description, r.horns ? 'Yes' : 'No',
     r.saleDate, r.saleWt, r.salePriceLb, r.saleTotal, r.saleComm,
-    r.calc.dof, r.calc.weightGain, r.feedCost, r.calc.wormingTotal, r.calc.medTotal,
+    r.calc.dof, r.calc.weightGain, r.feedType || '', r.feedPrice || 0, r.supplementType || '', r.supplementPrice || 0, r.grainType || '', r.grainPrice || 0, r.calc.feedCost, r.calc.wormingTotal, r.calc.medTotal,
     r.calc.leaseTotal, r.calc.profitNoLease, r.calc.profitWithLease,
     r.deathLoss ? 'Yes' : 'No', r.deathLossPrice, r.salvage ? 'Yes' : 'No',
     r.salvagePrice, r.salvageReason, r.sicknessNotes
@@ -884,15 +916,15 @@ function doPost(e) {
   sumSheet.appendRow(['Total Head Tracked','=COUNTA(Cattle!D2:D)']);
   sumSheet.appendRow(['Pasture Raised','=COUNTIF(Cattle!E2:E,"Yes")']);
   sumSheet.appendRow(['Retained for Breeding','=COUNTIF(Cattle!L2:L,"Yes")']);
-  sumSheet.appendRow(['Death Losses','=COUNTIF(Cattle!AG2:AG,"Yes")']);
-  sumSheet.appendRow(['Salvaged Head','=COUNTIF(Cattle!AI2:AI,"Yes")']);
+  sumSheet.appendRow(['Death Losses','=COUNTIF(Cattle!AM2:AM,"Yes")']);
+  sumSheet.appendRow(['Salvaged Head','=COUNTIF(Cattle!AO2:AO,"Yes")']);
   sumSheet.appendRow(['Total Purchase Cost','=SUM(Cattle!O2:O)']);
-  sumSheet.appendRow(['Total Feed Cost','=SUM(Cattle!AA2:AA)']);
-  sumSheet.appendRow(['Total Worming Cost','=SUM(Cattle!AB2:AB)']);
-  sumSheet.appendRow(['Total Medication Cost','=SUM(Cattle!AC2:AC)']);
-  sumSheet.appendRow(['Total Lease Earned','=SUM(Cattle!AD2:AD)']);
-  sumSheet.appendRow(['Total Profit (Med/Worm/Feed)','=SUM(Cattle!AE2:AE)']);
-  sumSheet.appendRow(['Total Profit (+ Lease)','=SUM(Cattle!AF2:AF)']);
+  sumSheet.appendRow(['Total Feed Cost','=SUM(Cattle!AG2:AG)']);
+  sumSheet.appendRow(['Total Worming Cost','=SUM(Cattle!AH2:AH)']);
+  sumSheet.appendRow(['Total Medication Cost','=SUM(Cattle!AI2:AI)']);
+  sumSheet.appendRow(['Total Lease Earned','=SUM(Cattle!AJ2:AJ)']);
+  sumSheet.appendRow(['Total Profit (Med/Worm/Feed)','=SUM(Cattle!AK2:AK)']);
+  sumSheet.appendRow(['Total Profit (+ Lease)','=SUM(Cattle!AL2:AL)']);
 
   // Also store raw JSON for round-trip load
   const backupSheet = getOrCreateSheet_(ss, '_BackupJSON');
@@ -923,7 +955,7 @@ function getOrCreateSheet_(ss, name) {
           sex: 'Steer', purchaseWt: 520, purchasePriceLb: 2.85, purchaseTotal: 1482.00,
           breed: 'Angus X', color: 'Black', description: 'White Face', horns: false,
           saleDate: '2026-11-18', saleWt: 845, salePriceLb: 2.52, saleTotal: 2129.40, saleComm: 52.00,
-          feedCost: 265.00, dofOverride: '',
+          feedType: 'Alfalfa / Grass Hay', feedPrice: 155.00, supplementType: 'Mineral Block', supplementPrice: 25.00, grainType: 'Rolled Corn Mix', grainPrice: 85.00, feedCost: 265.00, dofOverride: '',
           wormings: [{ date: '2026-06-14', type: 'Ivermectin Pour-On', amount: '26 ml', price: 6.50 }],
           medications: [
             { date: '2026-06-14', type: 'Pyramid 5 + Presponse', amount: '2 ml', price: 5.25, notes: 'Arrival processing' },
@@ -942,7 +974,7 @@ function getOrCreateSheet_(ss, name) {
           sex: 'Heifer', purchaseWt: 410, purchasePriceLb: 0, purchaseTotal: 0,
           breed: 'Char x Corriente', color: 'Yellow', description: 'Mot', horns: true,
           saleDate: '', saleWt: '', salePriceLb: '', saleTotal: '', saleComm: 0,
-          feedCost: 190.00, dofOverride: '',
+          feedType: 'Bermuda Hay', feedPrice: 120.00, supplementType: 'Protein Tub', supplementPrice: 30.00, grainType: 'Grower Pellets', grainPrice: 40.00, feedCost: 190.00, dofOverride: '',
           wormings: [{ date: '2026-09-10', type: 'Safeguard Drench', amount: '15 ml', price: 4.20 }],
           medications: [
             { date: '2026-05-12', type: 'Ultrabac 7', amount: '2 ml', price: 2.10, notes: 'Calf brandings' }
@@ -961,7 +993,7 @@ function getOrCreateSheet_(ss, name) {
           sex: 'Steer', purchaseWt: 495, purchasePriceLb: 2.78, purchaseTotal: 1376.10,
           breed: 'Corriente', color: 'Brindle', description: 'Speckled', horns: true,
           saleDate: '2026-12-05', saleWt: 690, salePriceLb: 2.45, saleTotal: 1690.50, saleComm: 44.00,
-          feedCost: 185.00, dofOverride: '',
+          feedType: 'Mixed Grass Hay', feedPrice: 115.00, supplementType: 'Loose Mineral', supplementPrice: 20.00, grainType: 'Sweet Feed', grainPrice: 50.00, feedCost: 185.00, dofOverride: '',
           wormings: [{ date: '2026-07-10', type: 'Dectomax', amount: '5 ml', price: 5.80 }],
           medications: [
             { date: '2026-07-10', type: 'Vision 7', amount: '2 ml', price: 2.00, notes: 'Intake shot' }
@@ -979,7 +1011,7 @@ function getOrCreateSheet_(ss, name) {
           sex: 'Bull', purchaseWt: 580, purchasePriceLb: 2.40, purchaseTotal: 1392.00,
           breed: 'Braford', color: 'Dark Red', description: 'Star', horns: false,
           saleDate: '', saleWt: '', salePriceLb: '', saleTotal: '', saleComm: 0,
-          feedCost: 145.00, dofOverride: '',
+          feedType: 'Oat Hay', feedPrice: 95.00, supplementType: 'Salt & Mineral', supplementPrice: 15.00, grainType: 'Barley / Corn', grainPrice: 35.00, feedCost: 145.00, dofOverride: '',
           wormings: [{ date: '2026-08-22', type: 'LongRange', amount: '6 ml', price: 11.40 }],
           medications: [
             { date: '2026-09-04', type: 'Nuflor', amount: '16 ml', price: 21.50, notes: 'Foot rot treatment' },
@@ -1018,7 +1050,8 @@ function getOrCreateSheet_(ss, name) {
         const purchaseTotal = num(r.purchaseTotal) || (purchaseWt * num(r.purchasePriceLb));
         const saleTotal = num(r.saleTotal) || (saleWt * num(r.salePriceLb));
         const saleComm = num(r.saleComm);
-        const feedCost = num(r.feedCost);
+        const feedPartsSum = num(r.feedPrice) + num(r.supplementPrice) + num(r.grainPrice);
+        const feedCost = feedPartsSum > 0 ? feedPartsSum : num(r.feedCost);
         const wormingTotal = (r.wormings || []).reduce((acc, w) => acc + num(w.price), 0);
         const medTotal = (r.medications || []).reduce((acc, m) => acc + num(m.price), 0);
         const leaseTotal = (r.leases || []).reduce((acc, l) => acc + num(l.earned), 0);
@@ -1686,7 +1719,13 @@ function getOrCreateSheet_(ss, name) {
           salePriceLb: document.getElementById('f-sale-price-lb').value !== '' ? num(document.getElementById('f-sale-price-lb').value) : '',
           saleTotal: document.getElementById('f-sale-total').value !== '' ? num(document.getElementById('f-sale-total').value) : '',
           saleComm: num(document.getElementById('f-sale-comm').value),
-          feedCost: num(document.getElementById('f-feed-cost').value),
+          feedType: document.getElementById('f-feed-type').value.trim(),
+          feedPrice: num(document.getElementById('f-feed-price').value),
+          supplementType: document.getElementById('f-supplement-type').value.trim(),
+          supplementPrice: num(document.getElementById('f-supplement-price').value),
+          grainType: document.getElementById('f-grain-type').value.trim(),
+          grainPrice: num(document.getElementById('f-grain-price').value),
+          feedCost: num(document.getElementById('f-feed-price').value) + num(document.getElementById('f-supplement-price').value) + num(document.getElementById('f-grain-price').value),
           dofOverride: document.getElementById('f-dof-override').value,
           wormings,
           medications,
@@ -1706,6 +1745,7 @@ function getOrCreateSheet_(ss, name) {
         document.getElementById('live-dof').textContent = `${c.dof} d`;
         document.getElementById('live-gain').textContent = `${c.weightGain} lb${c.adg > 0 ? ` (${c.adg.toFixed(2)}/d)` : ''}`;
         document.getElementById('f-weight-gain-read').value = `${c.weightGain} lb`;
+        document.getElementById('f-feed-cost').value = c.feedCost ? c.feedCost.toFixed(2) : '';
 
         const pNoL = document.getElementById('live-profit-nolease');
         pNoL.textContent = fmtMoney(c.profitNoLease);
@@ -1768,6 +1808,13 @@ function getOrCreateSheet_(ss, name) {
           document.getElementById('f-sale-price-lb').value = existing.salePriceLb ?? '';
           document.getElementById('f-sale-total').value = existing.saleTotal ?? '';
           document.getElementById('f-sale-comm').value = existing.saleComm || '';
+          const hasParts = num(existing.feedPrice) > 0 || num(existing.supplementPrice) > 0 || num(existing.grainPrice) > 0;
+          document.getElementById('f-feed-type').value = existing.feedType || '';
+          document.getElementById('f-feed-price').value = hasParts ? (existing.feedPrice || '') : (existing.feedCost || '');
+          document.getElementById('f-supplement-type').value = existing.supplementType || '';
+          document.getElementById('f-supplement-price').value = existing.supplementPrice || '';
+          document.getElementById('f-grain-type').value = existing.grainType || '';
+          document.getElementById('f-grain-price').value = existing.grainPrice || '';
           document.getElementById('f-feed-cost').value = existing.feedCost || '';
           document.getElementById('f-dof-override').value = existing.dofOverride ?? '';
           document.getElementById('f-sickness-notes').value = existing.sicknessNotes || '';
@@ -1816,7 +1863,7 @@ function getOrCreateSheet_(ss, name) {
         'Purchase Weight', 'Purchase Price/lb', 'Total Purchase Price',
         'Breed', 'Color', 'Description', 'Horns',
         'Sale Date', 'Sale Weight', 'Sale Price/lb', 'Sale Price', 'Sale Commission',
-        'Days on Feed', 'Weight Gain', 'Feed Cost',
+        'Days on Feed', 'Weight Gain', 'Feed Type', 'Feed Price', 'Supplement Type', 'Supplement Price', 'Grain Type', 'Grain Price', 'Feed Cost',
         'Worming Date', 'Worming Type', 'Worming Amount', 'Worming Price',
         'Medication Summary', 'Medication Total Price', 'Sickness Notes',
         'Lease Summary', 'Lease Money Earned',
@@ -1856,6 +1903,12 @@ function getOrCreateSheet_(ss, name) {
             'Sale Commission': c.saleComm,
             'Days on Feed': c.dof,
             'Weight Gain': c.weightGain,
+            'Feed Type': r.feedType || '',
+            'Feed Price': num(r.feedPrice),
+            'Supplement Type': r.supplementType || '',
+            'Supplement Price': num(r.supplementPrice),
+            'Grain Type': r.grainType || '',
+            'Grain Price': num(r.grainPrice),
             'Feed Cost': c.feedCost,
             'Worming Date': firstW.date || '',
             'Worming Type': firstW.type || '',
@@ -1949,7 +2002,13 @@ function getOrCreateSheet_(ss, name) {
                 salePriceLb: pick('Sale Price/lb', 'Sale $/lb') !== '' ? num(pick('Sale Price/lb', 'Sale $/lb')) : '',
                 saleTotal: pick('Sale Price', 'Total Sale Price', 'Sale Total') !== '' ? num(pick('Sale Price', 'Total Sale Price', 'Sale Total')) : '',
                 saleComm: num(pick('Sale Commission', 'Commission')),
-                feedCost: num(pick('Feed Cost', 'Feed')),
+                feedType: String(pick('Feed Type', 'Type of Feed') || ''),
+                feedPrice: num(pick('Feed Price')),
+                supplementType: String(pick('Supplement Type', 'Supplement') || ''),
+                supplementPrice: num(pick('Supplement Price')),
+                grainType: String(pick('Grain Type', 'Grain') || ''),
+                grainPrice: num(pick('Grain Price')),
+                feedCost: (num(pick('Feed Price')) + num(pick('Supplement Price')) + num(pick('Grain Price'))) || num(pick('Feed Cost', 'Feed')),
                 dofOverride: pick('Days on Feed') !== '' ? num(pick('Days on Feed')) : '',
                 wormings: (wormDate || wormType || wormAmt || wormPrice) ? [{ date: wormDate, type: wormType, amount: wormAmt, price: wormPrice }] : [],
                 medications: medPrice ? [{ date: '', type: 'Imported Med Total', amount: '', price: medPrice, notes: String(pick('Medication Summary', 'Med Notes') || '') }] : [],
