@@ -440,6 +440,9 @@
               <button id="btn-pull-gsheet" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 hover:bg-emerald-50 text-xs font-semibold transition">
                 <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Load from Sheets
               </button>
+              <button id="btn-reset-gsheet" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold transition" title="Clear saved Apps Script URL and reset sync status">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Sheet Connection
+              </button>
             </div>
             <p id="gsheet-status" class="text-[11px] text-stone-500">Not synced yet.</p>
           </div>
@@ -1078,7 +1081,7 @@ function doPost(e) {
 
   const headers = [
     'ID','Ear Tag Type','Ear Tag Color','Ear Tag Number','Pasture Raised','Birth Date','Pasture Source',
-    'Purchase Date','Purchase Sale Yard','Back Tag Number','Sex', 'Retained for Breeding','Retained for Breeding','Purchase Wt (lb)',
+    'Purchase Date','Purchase Sale Yard','Back Tag Number','Sex','Retained for Breeding','Purchase Wt (lb)',
     'Purchase $/lb','Total Purchase Price','Breed','Color','Description','Horns',
     'Sale Date','Sale Wt (lb)','Sale $/lb','Sale Price','Sale Commission',
     'Days on Feed','Weight Gain (lb)','Feed Type','Feed Price','Supplement Type','Supplement Price','Grain Type','Grain Price','Feed Cost','Total Worming Cost','Total Med Cost',
@@ -2658,6 +2661,14 @@ function getOrCreateSheet_(ss, name) {
         });
         document.getElementById('btn-push-gsheet').addEventListener('click', pushToGoogleSheets);
         document.getElementById('btn-pull-gsheet').addEventListener('click', pullFromGoogleSheets);
+        document.getElementById('btn-reset-gsheet').addEventListener('click', () => {
+          openConfirm('Reset Google Sheets Connection', 'Clear the saved Apps Script URL from this device so you can connect a fresh sheet or redeploy? Your local cattle records will stay safe.', () => {
+            try { localStorage.removeItem(GSHEET_URL_KEY); } catch (e) { /* ignore */ }
+            document.getElementById('gsheet-url').value = '';
+            document.getElementById('gsheet-status').textContent = 'Connection reset. Paste your new Apps Script Web App URL and click Save URL.';
+            toast('Google Sheets connection reset.', 'info');
+          });
+        });
         document.getElementById('btn-copy-script').addEventListener('click', () => {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(APPS_SCRIPT_TEMPLATE).then(() => toast('Copied Code.gs to clipboard.', 'success'))
