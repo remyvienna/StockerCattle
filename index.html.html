@@ -598,6 +598,8 @@
                 <option value="Yellow">Yellow</option>
                 <option value="Black Roan">Black Roan</option>
                 <option value="Red Road">Red Road</option>
+                <option value="Dark Brown">Dark Brown</option>
+                <option value="Brown">Brown</option>
               </select>
             </div>
             <div>
@@ -608,6 +610,7 @@
                 <option value="Mot">Mot</option>
                 <option value="Star">Star</option>
                 <option value="Speckled">Speckled</option>
+                <option value="Paint">Paint</option>
               </select>
             </div>
             <div class="flex flex-col justify-end pb-1">
@@ -670,7 +673,7 @@
             </div>
             <div>
               <label for="f-purchase-price-lb" class="block text-xs font-medium text-stone-700 mb-1">Purchase Price / lb ($)</label>
-              <input id="f-purchase-price-lb" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
+              <input id="f-purchase-price-lb" type="number" step="0.001" min="0" placeholder="0.000" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
             </div>
             <div>
               <label for="f-purchase-total" class="block text-xs font-medium text-stone-700 mb-1">Total Purchase Price ($)</label>
@@ -737,7 +740,7 @@
             </div>
             <div>
               <label for="f-sale-price-lb" class="block text-xs font-medium text-stone-700 mb-1">Sale Price / lb ($)</label>
-              <input id="f-sale-price-lb" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
+              <input id="f-sale-price-lb" type="number" step="0.001" min="0" placeholder="0.000" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
             </div>
             <div>
               <label for="f-sale-total" class="block text-xs font-medium text-stone-700 mb-1">Sale Price ($)</label>
@@ -863,11 +866,22 @@
       </form>
 
       <!-- Modal Footer -->
-      <div class="px-4 sm:px-6 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-2 shrink-0">
-        <button id="btn-delete-in-modal" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 transition">Delete Head</button>
+      <div class="px-4 sm:px-6 py-3 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-delete-in-modal" type="button" class="hidden px-2.5 py-2 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50 transition">Delete Head</button>
+          <div id="modal-nav-wrap" class="hidden flex items-center gap-1.5">
+            <button id="btn-prev-record" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-stone-700 transition">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Previous
+            </button>
+            <span id="modal-nav-pos" class="text-[11px] font-medium text-stone-500 px-1 whitespace-nowrap">1 / 1</span>
+            <button id="btn-next-record" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-stone-700 transition">
+              Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
         <div class="flex items-center gap-2 ml-auto">
-          <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs sm:text-sm font-medium text-stone-700">Cancel</button>
-          <button id="btn-save-animal" type="submit" form="animal-form" class="px-5 py-2 rounded-lg bg-ranch-800 hover:bg-ranch-700 text-xs sm:text-sm font-semibold text-white shadow-sm transition">Save Record</button>
+          <button id="btn-cancel-modal" type="button" class="px-3.5 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs sm:text-sm font-medium text-stone-700">Cancel</button>
+          <button id="btn-save-animal" type="submit" form="animal-form" class="px-4 sm:px-5 py-2 rounded-lg bg-ranch-800 hover:bg-ranch-700 text-xs sm:text-sm font-semibold text-white shadow-sm transition">Save Record</button>
         </div>
       </div>
     </div>
@@ -1063,9 +1077,9 @@
       ];
       const COLORS = [
         'Black', 'Gray', 'Red', 'Dark Red', 'Brindle', 'Red Brindle',
-        'White', 'Yellow', 'Black Roan', 'Red Road'
+        'White', 'Yellow', 'Black Roan', 'Red Road', 'Dark Brown', 'Brown'
       ];
-      const DESCRIPTIONS = ['White Face', 'Mot', 'Star', 'Speckled'];
+      const DESCRIPTIONS = ['White Face', 'Mot', 'Star', 'Speckled', 'Paint'];
       const TAG_COLOR_HEX = {
         yellow: '#facc15', orange: '#f97316', green: '#22c55e', blue: '#3b82f6',
         red: '#ef4444', white: '#ffffff', pink: '#f472b6', purple: '#a855f7',
@@ -2037,6 +2051,7 @@ function getOrCreateSheet_(ss, name) {
         const existing = id ? records.find(r => r.id === id) : null;
         document.getElementById('modal-title').textContent = existing ? `Edit Tag #${existing.tagNumber}` : 'Add Stocker Animal';
         document.getElementById('btn-delete-in-modal').classList.toggle('hidden', !existing);
+        syncModalNav(existing ? existing.id : null);
 
         if (existing) {
           document.getElementById('f-id').value = existing.id;
@@ -2052,7 +2067,7 @@ function getOrCreateSheet_(ss, name) {
           document.getElementById('f-sex').value = existing.sex || '';
           document.getElementById('f-retained-breeding').checked = !!existing.retainedForBreeding;
           document.getElementById('f-purchase-wt').value = existing.purchaseWt ?? '';
-          document.getElementById('f-purchase-price-lb').value = existing.purchasePriceLb ?? '';
+          document.getElementById('f-purchase-price-lb').value = (existing.purchasePriceLb !== '' && existing.purchasePriceLb !== null && existing.purchasePriceLb !== undefined) ? Number(existing.purchasePriceLb).toFixed(3) : '';
           document.getElementById('f-purchase-total').value = existing.purchaseTotal ?? '';
           document.getElementById('f-breed').value = existing.breed || '';
           document.getElementById('f-color').value = existing.color || '';
@@ -2060,7 +2075,7 @@ function getOrCreateSheet_(ss, name) {
           document.getElementById('f-horns').checked = !!existing.horns;
           document.getElementById('f-sale-date').value = existing.saleDate || '';
           document.getElementById('f-sale-wt').value = existing.saleWt ?? '';
-          document.getElementById('f-sale-price-lb').value = existing.salePriceLb ?? '';
+          document.getElementById('f-sale-price-lb').value = (existing.salePriceLb !== '' && existing.salePriceLb !== null && existing.salePriceLb !== undefined) ? Number(existing.salePriceLb).toFixed(3) : '';
           document.getElementById('f-sale-total').value = existing.saleTotal ?? '';
           document.getElementById('f-sale-comm').value = existing.saleComm || '';
           const hasParts = num(existing.feedPrice) > 0 || num(existing.supplementPrice) > 0 || num(existing.grainPrice) > 0;
@@ -2097,6 +2112,44 @@ function getOrCreateSheet_(ss, name) {
         updateLiveFormStats();
         document.getElementById('animal-modal').classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
+      }
+
+      function getNavList() {
+        const filtered = getFilteredRecords();
+        return filtered.length ? filtered : records;
+      }
+
+      function syncModalNav(id) {
+        const wrap = document.getElementById('modal-nav-wrap');
+        const list = getNavList();
+        const idx = id ? list.findIndex(r => r.id === id) : -1;
+        if (!id || idx < 0 || list.length <= 1) {
+          wrap.classList.add('hidden');
+          return;
+        }
+        wrap.classList.remove('hidden');
+        document.getElementById('modal-nav-pos').textContent = `${idx + 1} / ${list.length}`;
+        document.getElementById('btn-prev-record').disabled = idx <= 0;
+        document.getElementById('btn-next-record').disabled = idx >= list.length - 1;
+      }
+
+      function navigateRecord(delta) {
+        if (!editingId) return;
+        const list = getNavList();
+        const idx = list.findIndex(r => r.id === editingId);
+        const target = list[idx + delta];
+        if (!target) return;
+        // Auto-save current record if Ear Tag Number is filled
+        const obj = readFormObject();
+        if (obj.tagNumber) {
+          const recIdx = records.findIndex(r => r.id === editingId);
+          if (recIdx >= 0) {
+            records[recIdx] = { ...obj, isSample: false };
+            saveState();
+            renderAll();
+          }
+        }
+        openModal(target.id);
       }
 
       function closeModal() {
@@ -2427,6 +2480,8 @@ function getOrCreateSheet_(ss, name) {
         document.getElementById('btn-close-modal').addEventListener('click', closeModal);
         document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
         document.getElementById('btn-delete-in-modal').addEventListener('click', () => editingId && deleteRecordPrompt(editingId));
+        document.getElementById('btn-prev-record').addEventListener('click', () => navigateRecord(-1));
+        document.getElementById('btn-next-record').addEventListener('click', () => navigateRecord(1));
 
         document.getElementById('btn-add-worming').addEventListener('click', () => addWormingRow());
         document.getElementById('btn-add-med').addEventListener('click', () => addMedRow());
