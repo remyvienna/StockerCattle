@@ -440,6 +440,9 @@
               <button id="btn-pull-gsheet" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 hover:bg-emerald-50 text-xs font-semibold transition">
                 <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> Load from Sheets
               </button>
+              <button id="btn-test-gsheet" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 text-xs font-semibold transition">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i> Test Connection
+              </button>
               <button id="btn-reset-gsheet" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold transition" title="Clear saved Apps Script URL and reset sync status">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Sheet Connection
               </button>
@@ -1090,93 +1093,136 @@
       const APPS_SCRIPT_TEMPLATE = `// JR Stocker and Lease Cattle - Google Apps Script Web App
 // Deploy as: Web app -> Execute as: Me -> Who has access: Anyone
 function doPost(e) {
-  const payload = JSON.parse(e.postData.contents || '{}');
-  const records = payload.records || [];
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  try {
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const records = Array.isArray(payload.records) ? payload.records : [];
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error('No active spreadsheet attached. Open Extensions > Apps Script from inside your Google Sheet.');
 
-  const headers = [
-    'ID','Ear Tag Type','Ear Tag Color','Ear Tag Number','Pasture Raised','Birth Date','Pasture Source',
-    'Purchase Date','Purchase Sale Yard','Back Tag Number','Sex','Retained for Breeding','Purchase Wt (lb)',
-    'Purchase $/lb','Total Purchase Price','Breed','Color','Description','Horns',
-    'Sale Date','Sale Wt (lb)','Sale $/lb','Sale Price','Sale Commission',
-    'Days on Feed','Weight Gain (lb)','Feed Type','Feed Price','Supplement Type','Supplement Price','Grain Type','Grain Price','Feed Cost','Total Worming Cost','Total Med Cost',
-    'Total Lease Earned','Profit (Med/Worm/Feed)','Profit (+ Lease)',
-    'Death Loss','Death Loss Price','Salvage','Salvage Price','Salvage Reason','Sickness Notes',
-    'Going to Beef Sales','Slaughter Date','Beef Buyer','Beef Live Wt (lb)','Beef Hanging Wt (lb)'
-  ];
+    const headers = [
+      'ID','Ear Tag Type','Ear Tag Color','Ear Tag Number','Pasture Raised','Birth Date','Pasture Source',
+      'Purchase Date','Purchase Sale Yard','Back Tag Number','Sex','Retained for Breeding','Purchase Wt (lb)',
+      'Purchase $/lb','Total Purchase Price','Breed','Color','Description','Horns',
+      'Sale Date','Sale Wt (lb)','Sale $/lb','Sale Price','Sale Commission',
+      'Days on Feed','Weight Gain (lb)','Feed Type','Feed Price','Supplement Type','Supplement Price','Grain Type','Grain Price','Feed Cost','Total Worming Cost','Total Med Cost',
+      'Total Lease Earned','Profit (Med/Worm/Feed)','Profit (+ Lease)',
+      'Death Loss','Death Loss Price','Salvage','Salvage Price','Salvage Reason','Sickness Notes',
+      'Going to Beef Sales','Slaughter Date','Beef Buyer','Beef Live Wt (lb)','Beef Hanging Wt (lb)'
+    ];
 
-  const cattleSheet = getOrCreateSheet_(ss, 'Cattle');
-  cattleSheet.clearContents();
-  cattleSheet.appendRow(headers);
-  records.forEach(r => cattleSheet.appendRow([
-    r.id, r.tagType || '', r.tagColor, r.tagNumber, r.pastureRaised ? 'Yes' : 'No', r.birthDate, r.pastureSource,
-    r.purchaseDate, r.purchaseYard, r.backTag, r.sex, r.retainedForBreeding ? 'Yes' : 'No', r.purchaseWt,
-    r.purchasePriceLb, r.purchaseTotal, r.breed, r.color, r.description, r.horns ? 'Yes' : 'No',
-    r.saleDate, r.saleWt, r.salePriceLb, r.saleTotal, r.saleComm,
-    r.calc.dof, r.calc.weightGain, r.feedType || '', r.feedPrice || 0, r.supplementType || '', r.supplementPrice || 0, r.grainType || '', r.grainPrice || 0, r.calc.feedCost, r.calc.wormingTotal, r.calc.medTotal,
-    r.calc.leaseTotal, r.calc.profitNoLease, r.calc.profitWithLease,
-    r.deathLoss ? 'Yes' : 'No', r.deathLossPrice, r.salvage ? 'Yes' : 'No',
-    r.salvagePrice, r.salvageReason, r.sicknessNotes,
-    r.beefSales ? 'Yes' : 'No', r.slaughterDate || '', r.beefBuyer || '', r.beefLiveWt || '', r.beefHangingWt || ''
-  ]));
+    const rows = records.map(r => {
+      const c = r.calc || {};
+      const purchaseTotal = c.purchaseTotal !== undefined ? Number(c.purchaseTotal || 0) : Number(r.purchaseTotal || 0);
+      const saleTotal = c.saleTotal !== undefined ? Number(c.saleTotal || 0) : Number(r.saleTotal || 0);
+      const feedCost = c.feedCost !== undefined ? Number(c.feedCost || 0) : Number(r.feedCost || 0);
+      return [
+        r.id || '', r.tagType || '', r.tagColor || '', r.tagNumber || '', r.pastureRaised ? 'Yes' : 'No', r.birthDate || '', r.pastureSource || '',
+        r.purchaseDate || '', r.purchaseYard || '', r.backTag || '', r.sex || '', r.retainedForBreeding ? 'Yes' : 'No', r.purchaseWt === '' ? '' : Number(r.purchaseWt || 0),
+        r.purchasePriceLb === '' ? '' : Number(r.purchasePriceLb || 0), purchaseTotal, r.breed || '', r.color || '', r.description || '', r.horns ? 'Yes' : 'No',
+        r.saleDate || '', r.saleWt === '' ? '' : Number(r.saleWt || 0), r.salePriceLb === '' ? '' : Number(r.salePriceLb || 0), saleTotal, Number(r.saleComm || 0),
+        Number(c.dof || 0), Number(c.weightGain || 0), r.feedType || '', Number(r.feedPrice || 0), r.supplementType || '', Number(r.supplementPrice || 0), r.grainType || '', Number(r.grainPrice || 0), feedCost, Number(c.wormingTotal || 0), Number(c.medTotal || 0),
+        Number(c.leaseTotal || 0), Number(c.profitNoLease || 0), Number(c.profitWithLease || 0),
+        r.deathLoss ? 'Yes' : 'No', Number(r.deathLossPrice || 0), r.salvage ? 'Yes' : 'No',
+        Number(r.salvagePrice || 0), r.salvageReason || '', r.sicknessNotes || '',
+        r.beefSales ? 'Yes' : 'No', r.slaughterDate || '', r.beefBuyer || '', r.beefLiveWt === '' ? '' : Number(r.beefLiveWt || 0), r.beefHangingWt === '' ? '' : Number(r.beefHangingWt || 0)
+      ];
+    });
 
-  // Worming tab
-  const wormSheet = getOrCreateSheet_(ss, 'Worming');
-  wormSheet.clearContents();
-  wormSheet.appendRow(['Animal ID','Ear Tag #','Date','Type','Amount','Price']);
-  records.forEach(r => (r.wormings || []).forEach(w =>
-    wormSheet.appendRow([r.id, r.tagNumber, w.date, w.type, w.amount, Number(w.price || 0)])
-  ));
+    const cattleSheet = getOrCreateSheet_(ss, 'Cattle');
+    cattleSheet.clearContents();
+    cattleSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    if (rows.length) cattleSheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
 
-  // Medications tab
-  const medSheet = getOrCreateSheet_(ss, 'Medications');
-  medSheet.clearContents();
-  medSheet.appendRow(['Animal ID','Ear Tag #','Date','Type','Amount','Price','Notes']);
-  records.forEach(r => (r.medications || []).forEach(m =>
-    medSheet.appendRow([r.id, r.tagNumber, m.date, m.type, m.amount, Number(m.price || 0), m.notes || ''])
-  ));
+    // Worming tab (bulk write for speed)
+    const wormRows = [['Animal ID','Ear Tag #','Date','Type','Amount','Price']];
+    records.forEach(r => (r.wormings || []).forEach(w =>
+      wormRows.push([r.id || '', r.tagNumber || '', w.date || '', w.type || '', w.amount || '', Number(w.price || 0)])
+    ));
+    const wormSheet = getOrCreateSheet_(ss, 'Worming');
+    wormSheet.clearContents();
+    wormSheet.getRange(1, 1, wormRows.length, 6).setValues(wormRows);
 
-  // Leases tab
-  const leaseSheet = getOrCreateSheet_(ss, 'Leases');
-  leaseSheet.clearContents();
-  leaseSheet.appendRow(['Animal ID','Ear Tag #','Start Date','End Date','Location','Money Earned','Notes']);
-  records.forEach(r => (r.leases || []).forEach(l =>
-    leaseSheet.appendRow([r.id, r.tagNumber, l.startDate, l.endDate, l.location, Number(l.earned || 0), l.notes || ''])
-  ));
+    // Medications tab
+    const medRows = [['Animal ID','Ear Tag #','Date','Type','Amount','Price','Notes']];
+    records.forEach(r => (r.medications || []).forEach(m =>
+      medRows.push([r.id || '', r.tagNumber || '', m.date || '', m.type || '', m.amount || '', Number(m.price || 0), m.notes || ''])
+    ));
+    const medSheet = getOrCreateSheet_(ss, 'Medications');
+    medSheet.clearContents();
+    medSheet.getRange(1, 1, medRows.length, 7).setValues(medRows);
 
-  // Summary tab (counts ALL rows dynamically)
-  const sumSheet = getOrCreateSheet_(ss, 'Summary');
-  sumSheet.clearContents();
-  sumSheet.appendRow(['Metric','Value']);
-  sumSheet.appendRow(['Total Head Tracked','=COUNTA(Cattle!D2:D)']);
-  sumSheet.appendRow(['Pasture Raised','=COUNTIF(Cattle!E2:E,"Yes")']);
-  sumSheet.appendRow(['Retained for Breeding','=COUNTIF(Cattle!L2:L,"Yes")']);
-  sumSheet.appendRow(['Death Losses','=COUNTIF(Cattle!AM2:AM,"Yes")']);
-  sumSheet.appendRow(['Salvaged Head','=COUNTIF(Cattle!AO2:AO,"Yes")']);
-  sumSheet.appendRow(['Going to Beef Sales','=COUNTIF(Cattle!AS2:AS,"Yes")']);
-  sumSheet.appendRow(['Total Purchase Cost','=SUM(Cattle!O2:O)']);
-  sumSheet.appendRow(['Total Feed Cost','=SUM(Cattle!AG2:AG)']);
-  sumSheet.appendRow(['Total Worming Cost','=SUM(Cattle!AH2:AH)']);
-  sumSheet.appendRow(['Total Medication Cost','=SUM(Cattle!AI2:AI)']);
-  sumSheet.appendRow(['Total Lease Earned','=SUM(Cattle!AJ2:AJ)']);
-  sumSheet.appendRow(['Total Profit (Med/Worm/Feed)','=SUM(Cattle!AK2:AK)']);
-  sumSheet.appendRow(['Total Profit (+ Lease)','=SUM(Cattle!AL2:AL)']);
+    // Leases tab
+    const leaseRows = [['Animal ID','Ear Tag #','Start Date','End Date','Location','Money Earned','Notes']];
+    records.forEach(r => (r.leases || []).forEach(l =>
+      leaseRows.push([r.id || '', r.tagNumber || '', l.startDate || '', l.endDate || '', l.location || '', Number(l.earned || 0), l.notes || ''])
+    ));
+    const leaseSheet = getOrCreateSheet_(ss, 'Leases');
+    leaseSheet.clearContents();
+    leaseSheet.getRange(1, 1, leaseRows.length, 7).setValues(leaseRows);
 
-  // Also store raw JSON for round-trip load
-  const backupSheet = getOrCreateSheet_(ss, '_BackupJSON');
-  backupSheet.clearContents();
-  backupSheet.getRange(1, 1).setValue(JSON.stringify(records));
+    // Summary tab (counts ALL rows dynamically)
+    const syncedAt = new Date().toLocaleString();
+    const sumSheet = getOrCreateSheet_(ss, 'Summary');
+    sumSheet.clearContents();
+    const sumRows = [
+      ['Metric','Value'],
+      ['Last Synced', syncedAt],
+      ['Total Head Tracked','=COUNTA(Cattle!D2:D)'],
+      ['Pasture Raised','=COUNTIF(Cattle!E2:E,"Yes")'],
+      ['Retained for Breeding','=COUNTIF(Cattle!L2:L,"Yes")'],
+      ['Death Losses','=COUNTIF(Cattle!AM2:AM,"Yes")'],
+      ['Salvaged Head','=COUNTIF(Cattle!AO2:AO,"Yes")'],
+      ['Going to Beef Sales','=COUNTIF(Cattle!AS2:AS,"Yes")'],
+      ['Total Purchase Cost','=SUM(Cattle!O2:O)'],
+      ['Total Feed Cost','=SUM(Cattle!AG2:AG)'],
+      ['Total Worming Cost','=SUM(Cattle!AH2:AH)'],
+      ['Total Medication Cost','=SUM(Cattle!AI2:AI)'],
+      ['Total Lease Earned','=SUM(Cattle!AJ2:AJ)'],
+      ['Total Profit (Med/Worm/Feed)','=SUM(Cattle!AK2:AK)'],
+      ['Total Profit (+ Lease)','=SUM(Cattle!AL2:AL)']
+    ];
+    sumSheet.getRange(1, 1, sumRows.length, 2).setValues(sumRows);
 
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: records.length }))
-    .setMimeType(ContentService.MimeType.JSON);
+    // Chunked _BackupJSON (avoids Google Sheets 50,000-character cell limit!)
+    const backupSheet = getOrCreateSheet_(ss, '_BackupJSON');
+    backupSheet.clearContents();
+    const jsonStr = JSON.stringify(records);
+    const CHUNK = 45000;
+    const chunks = [];
+    for (let i = 0; i < jsonStr.length; i += CHUNK) {
+      chunks.push([jsonStr.slice(i, i + CHUNK)]);
+    }
+    if (!chunks.length) chunks.push(['[]']);
+    backupSheet.getRange(1, 1, chunks.length, 1).setValues(chunks);
+    backupSheet.getRange(1, 2).setValue(syncedAt);
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, count: records.length, syncedAt: syncedAt }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const backupSheet = ss.getSheetByName('_BackupJSON');
-  const raw = backupSheet ? backupSheet.getRange(1, 1).getValue() : '[]';
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, records: JSON.parse(raw || '[]') }))
-    .setMimeType(ContentService.MimeType.JSON);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error('No active spreadsheet attached.');
+    const backupSheet = ss.getSheetByName('_BackupJSON');
+    let raw = '[]';
+    let syncedAt = '';
+    if (backupSheet && backupSheet.getLastRow() >= 1) {
+      const vals = backupSheet.getRange(1, 1, backupSheet.getLastRow(), 1).getValues();
+      raw = vals.map(row => row[0] || '').join('') || '[]';
+      syncedAt = String(backupSheet.getRange(1, 2).getValue() || '');
+    }
+    const parsed = JSON.parse(raw);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, count: parsed.length, syncedAt: syncedAt, records: parsed }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message, records: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 function getOrCreateSheet_(ss, name) {
@@ -2362,6 +2408,13 @@ function getOrCreateSheet_(ss, name) {
       async function pushToGoogleSheets(skipEmptyConfirm = false) {
         const url = document.getElementById('gsheet-url').value.trim();
         if (!url) { toast('Paste your Google Apps Script Web App URL first.', 'error'); switchTab('sync'); return; }
+        if (!url.includes('/exec')) {
+          toast('URL must end with /exec (use the Web App deployment URL, not /dev or /edit).', 'error');
+          document.getElementById('gsheet-status').textContent = 'Invalid URL: make sure you copied the Web App URL ending in /exec.';
+          switchTab('sync');
+          return;
+        }
+        try { localStorage.setItem(GSHEET_URL_KEY, url); } catch (e) { /* ignore */ }
         if (records.length === 0 && !skipEmptyConfirm) {
           openConfirm('Sheet Overwrite Warning', 'Your herd on this device has 0 head. Saving now will clear all rows in your Google Sheet. Continue?', () => pushToGoogleSheets(true));
           return;
@@ -2372,29 +2425,78 @@ function getOrCreateSheet_(ss, name) {
           const payload = {
             records: records.map(r => ({ ...r, calc: computeMetrics(r) }))
           };
-          await fetch(url, {
+          const res = await fetch(url, {
             method: 'POST',
-            mode: 'no-cors',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-          const ts = new Date().toLocaleTimeString();
-          statusEl.textContent = `Sent ${records.length} head to Google Sheets at ${ts}. Verify in your sheet.`;
-          toast(`Synced ${records.length} head to Google Sheets.`, 'success');
+          const text = await res.text();
+          let data;
+          try { data = JSON.parse(text); } catch (e) {
+            throw new Error('Apps Script did not return JSON (check that Who has access is "Anyone" and you deployed a New version).');
+          }
+          if (data.ok === false) throw new Error(data.error || 'Apps Script rejected the save.');
+          const savedCount = data.count !== undefined ? data.count : records.length;
+          const when = data.syncedAt || new Date().toLocaleTimeString();
+          statusEl.textContent = `Verified! Saved ${savedCount} head to Google Sheets at ${when}.`;
+          toast(`Saved ${savedCount} head to Google Sheets.`, 'success');
         } catch (err) {
           statusEl.textContent = 'Sync failed: ' + err.message;
-          toast('Google Sheets sync failed.', 'error');
+          toast('Google Sheets sync failed: ' + err.message, 'error');
+        }
+      }
+
+      async function testGoogleSheetsConnection() {
+        const url = document.getElementById('gsheet-url').value.trim();
+        const statusEl = document.getElementById('gsheet-status');
+        if (!url) { toast('Paste your Apps Script Web App URL first.', 'error'); return; }
+        if (!url.includes('/exec')) {
+          statusEl.textContent = 'Invalid URL: must end in /exec (not /dev or /edit).';
+          toast('URL must end with /exec.', 'error');
+          return;
+        }
+        try { localStorage.setItem(GSHEET_URL_KEY, url); } catch (e) { /* ignore */ }
+        statusEl.textContent = 'Testing connection...';
+        try {
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
+          const text = await res.text();
+          let data;
+          try { data = JSON.parse(text); } catch (e) {
+            throw new Error('Got HTML instead of JSON. Check Deploy > Who has access is set to "Anyone" and use the /exec URL.');
+          }
+          if (data.ok === false) throw new Error(data.error || 'Apps Script returned an error.');
+          const count = Array.isArray(data.records) ? data.records.length : 0;
+          const when = data.syncedAt ? ` (last synced ${data.syncedAt})` : '';
+          statusEl.textContent = `Connected! Google Sheet currently holds ${count} head${when}.`;
+          toast(`Connected: ${count} head in Google Sheets.`, 'success');
+        } catch (err) {
+          statusEl.textContent = 'Connection check failed: ' + err.message;
+          toast('Connection test failed.', 'error');
         }
       }
 
       async function pullFromGoogleSheets() {
         const url = document.getElementById('gsheet-url').value.trim();
         if (!url) { toast('Paste your Google Apps Script Web App URL first.', 'error'); return; }
+        if (!url.includes('/exec')) {
+          toast('URL must end with /exec.', 'error');
+          document.getElementById('gsheet-status').textContent = 'Invalid URL: must end in /exec.';
+          return;
+        }
+        try { localStorage.setItem(GSHEET_URL_KEY, url); } catch (e) { /* ignore */ }
         const statusEl = document.getElementById('gsheet-status');
         statusEl.textContent = 'Loading from Google Sheets...';
         try {
-          const res = await fetch(url);
-          const data = await res.json();
+          const sep = url.includes('?') ? '&' : '?';
+          const res = await fetch(url + sep + 't=' + Date.now(), { cache: 'no-store', redirect: 'follow' });
+          const text = await res.text();
+          let data;
+          try { data = JSON.parse(text); } catch (e) {
+            throw new Error('Got HTML instead of JSON. Check Deploy > Who has access is "Anyone" and use the /exec URL.');
+          }
+          if (data.ok === false) throw new Error(data.error || 'Apps Script returned an error.');
           if (Array.isArray(data.records)) {
             if (data.records.length === 0 && records.length > 0) {
               openConfirm('Empty Sheet Warning', 'Google Sheets returned 0 head. Replace your current local herd on this device with 0 records?', () => {
@@ -2732,6 +2834,7 @@ function getOrCreateSheet_(ss, name) {
         });
         document.getElementById('btn-push-gsheet').addEventListener('click', () => pushToGoogleSheets(false));
         document.getElementById('btn-pull-gsheet').addEventListener('click', pullFromGoogleSheets);
+        document.getElementById('btn-test-gsheet').addEventListener('click', testGoogleSheetsConnection);
         document.getElementById('btn-reset-gsheet').addEventListener('click', () => {
           openConfirm('Reset Google Sheets Connection', 'Clear the saved Apps Script URL from this device so you can connect a fresh sheet or redeploy? Your local cattle records will stay safe.', () => {
             try { localStorage.removeItem(GSHEET_URL_KEY); } catch (e) { /* ignore */ }
