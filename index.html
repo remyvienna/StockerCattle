@@ -633,7 +633,19 @@
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
               </button>
             </div>
-            <p id="gsheet-status" class="text-[11px] text-stone-500">Not synced yet.</p>
+
+            <!-- Autosave Options -->
+            <div class="pt-3 mt-2 border-t border-stone-200 space-y-1.5">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
+                <input id="auto-sync-sheets" type="checkbox" class="w-4 h-4 accent-emerald-700 rounded" />
+                Auto-save to Google Sheets after every change
+              </label>
+              <p class="text-[11px] text-stone-500">
+                Automatically pushes your herd to your saved <span class="font-mono">/exec</span> URL whenever you add, edit, batch-update, or delete a head (debounced by 1.5s).
+              </p>
+            </div>
+
+            <p id="gsheet-status" class="text-[11px] text-stone-500 pt-1">Not synced yet.</p>
           </div>
         </div>
       </div>
@@ -945,9 +957,13 @@
         <div class="flex items-center gap-2">
           <button id="btn-delete-in-modal" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50">Delete Head</button>
           <div id="modal-nav-wrap" class="hidden flex items-center gap-1.5">
-            <button id="btn-prev-record" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-medium">Prev</button>
-            <span id="modal-nav-pos" class="text-[11px] font-medium text-stone-500">1 / 1</span>
-            <button id="btn-next-record" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-medium">Next</button>
+            <button id="btn-prev-record" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-stone-700 transition">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Previous
+            </button>
+            <span id="modal-nav-pos" class="text-[11px] font-medium text-stone-500 px-1 whitespace-nowrap">1 / 1</span>
+            <button id="btn-next-record" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-stone-700 transition">
+              Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
         </div>
         <div class="flex items-center gap-2 ml-auto">
@@ -1020,6 +1036,7 @@ let state = {
   tagExpenses: [],
   gsheetUrl: '',
   lastSynced: '',
+  autoSyncSheets: false,
   sortBy: 'tag_desc',
   isSample: false
 };
@@ -1027,6 +1044,7 @@ let selectedIds = new Set();
 let chartProfit = null;
 let chartCosts = null;
 let currentFilteredIds = [];
+let _autoSyncTimer = null;
 
 function getSampleState() {
   return {
@@ -1086,6 +1104,7 @@ function getSampleState() {
     ],
     gsheetUrl: '',
     lastSynced: '',
+    autoSyncSheets: false,
     sortBy: 'tag_desc',
     isSample: true
   };
@@ -1103,15 +1122,53 @@ function loadState() {
       if (!Array.isArray(state.tagExpenses)) state.tagExpenses = [];
     } else {
       state = getSampleState();
-      saveState();
+      saveState(true);
     }
   } catch (e) {
     state = getSampleState();
   }
 }
 
-function saveState() {
+function scheduleAutoSyncSheets() {
+  if (!state.autoSyncSheets || !state.gsheetUrl || !state.gsheetUrl.includes('/exec')) return;
+  clearTimeout(_autoSyncTimer);
+  const statusEl = document.getElementById('gsheet-status');
+  if (statusEl) statusEl.textContent = 'Auto-saving to Google Sheets...';
+  _autoSyncTimer = setTimeout(() => {
+    pushToGoogleSheets(true);
+  }, 1500);
+}
+
+async function pushToGoogleSheets(silent = false) {
+  if (!state.gsheetUrl) {
+    if (!silent) alert('Paste your Google Apps Script /exec URL first.');
+    return;
+  }
+  const statusEl = document.getElementById('gsheet-status');
+  if (statusEl) statusEl.textContent = 'Syncing to Google Sheets...';
+  try {
+    const res = await fetch(state.gsheetUrl, {
+      method: 'POST',
+      body: JSON.stringify({
+        records: state.records.map(r => ({ ...r, calc: calcRecord(r) }))
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      state.lastSynced = data.syncedAt || new Date().toLocaleString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (statusEl) statusEl.textContent = `Last synced: ${state.lastSynced} (${data.count} head)${silent ? ' · Auto-saved' : ''}`;
+    } else {
+      throw new Error(data.error || 'Sync failed');
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = 'Sync error: ' + err.message;
+  }
+}
+
+function saveState(skipAutoSync = false) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (!skipAutoSync) scheduleAutoSyncSheets();
 }
 
 function money(v) {
@@ -1330,7 +1387,9 @@ function renderAll() {
   document.getElementById('gsheet-url').value = state.gsheetUrl || '';
   document.getElementById('gsheet-status').textContent = state.lastSynced ? `Last synced: ${state.lastSynced}` : 'Not synced yet.';
 
-  // Breed filter options
+  const autoSyncEl = document.getElementById('auto-sync-sheets');
+  if (autoSyncEl) autoSyncEl.checked = !!state.autoSyncSheets;
+
   const breedSel = document.getElementById('filter-breed');
   const curBreed = breedSel.value;
   const breeds = [...new Set(state.records.map(r => r.breed).filter(Boolean))].sort();
@@ -1393,7 +1452,6 @@ function renderDashboard() {
     <div class="bg-stone-50 rounded-xl p-3 border border-stone-200"><p class="text-[11px] text-stone-500">Meds + Worming</p><p class="text-lg font-bold">${money(totalMeds + totalWorm)}</p></div>
   `;
 
-  // Flags (Duplicate tags first + sickness notes)
   const dupFlags = buildDuplicateFlagsHtml();
   const sickFlags = state.records.filter(r => r.sicknessNotes && r.sicknessNotes.trim()).map(r => `
     <div class="flex items-start justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs">
@@ -1403,7 +1461,6 @@ function renderDashboard() {
   `).join('');
   document.getElementById('dash-flags').innerHTML = (dupFlags + sickFlags) || '<p class="text-xs text-stone-400">No duplicate tags or sickness flags.</p>';
 
-  // Charts
   if (chartProfit) chartProfit.destroy();
   const ctxP = document.getElementById('chart-profit');
   if (ctxP) {
@@ -1614,7 +1671,7 @@ function renderLeases() {
   document.getElementById('lease-table-body').innerHTML = rows.join('') || '<tr><td colspan="7" class="py-6 text-center text-stone-400">No lease entries yet.</td></tr>';
 }
 
-/* ==================== FEED & EXPENSES (HAY, INV, EAR TAGS) ==================== */
+/* ==================== FEED & EXPENSES ==================== */
 function renderExpenses() {
   renderHayExpenses();
   renderInventory();
@@ -1722,7 +1779,7 @@ function deleteTagExpense(id) {
   saveState(); renderTagExpenses();
 }
 
-/* ==================== ANIMAL MODAL ==================== */
+/* ==================== ANIMAL MODAL & PREV/NEXT NAV ==================== */
 function buildInvSelectOptions(category) {
   const items = state.inventory.filter(i => !category || i.category === category);
   return '<option value="">— Select from On-Hand —</option>' + items.map(i => {
@@ -1916,6 +1973,27 @@ function openAnimalModal(id = '') {
   if (window.lucide) lucide.createIcons();
 }
 
+function navigateModal(delta) {
+  const currentId = document.getElementById('f-id').value;
+  if (!currentId) return;
+
+  const idx = currentFilteredIds.indexOf(currentId);
+  const nextIdx = idx + delta;
+  if (idx === -1 || nextIdx < 0 || nextIdx >= currentFilteredIds.length) return;
+
+  const rec = readFormToRecord();
+  if (String(rec.tagNumber || '').trim()) {
+    const recIdx = state.records.findIndex(r => r.id === rec.id);
+    if (recIdx !== -1) state.records[recIdx] = rec;
+    else state.records.push(rec);
+    state.isSample = false;
+    saveState();
+    renderAll();
+  }
+
+  openAnimalModal(currentFilteredIds[nextIdx]);
+}
+
 function closeAnimalModal() {
   document.getElementById('animal-modal').classList.add('hidden');
 }
@@ -1951,6 +2029,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-view-herd-from-dash').addEventListener('click', () => switchTab('herd'));
   document.getElementById('btn-close-modal').addEventListener('click', closeAnimalModal);
   document.getElementById('btn-cancel-modal').addEventListener('click', closeAnimalModal);
+  document.getElementById('btn-prev-record').addEventListener('click', () => navigateModal(-1));
+  document.getElementById('btn-next-record').addEventListener('click', () => navigateModal(1));
 
   document.getElementById('btn-clear-sample').addEventListener('click', () => {
     if (!confirm('Clear starter sample data?')) return;
@@ -2123,31 +2203,28 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click();
   });
 
-  // Google Sheets URL & Sync buttons
+  // Google Sheets URL, Autosave & Sync buttons
+  const autoSyncEl = document.getElementById('auto-sync-sheets');
+  if (autoSyncEl) {
+    autoSyncEl.checked = !!state.autoSyncSheets;
+    autoSyncEl.addEventListener('change', () => {
+      state.autoSyncSheets = autoSyncEl.checked;
+      saveState(true);
+      if (state.autoSyncSheets) scheduleAutoSyncSheets();
+    });
+  }
+
   document.getElementById('btn-save-gsheet-url').addEventListener('click', () => {
     state.gsheetUrl = document.getElementById('gsheet-url').value.trim();
-    saveState();
+    saveState(true);
     document.getElementById('gsheet-status').textContent = 'URL saved.';
   });
   document.getElementById('btn-reset-gsheet').addEventListener('click', () => {
-    state.gsheetUrl = ''; state.lastSynced = '';
-    saveState(); renderAll();
+    state.gsheetUrl = ''; state.lastSynced = ''; state.autoSyncSheets = false;
+    saveState(true); renderAll();
   });
-  document.getElementById('btn-push-gsheet').addEventListener('click', async () => {
-    if (!state.gsheetUrl) return alert('Paste your Google Apps Script /exec URL first.');
-    document.getElementById('gsheet-status').textContent = 'Syncing to Google Sheets...';
-    try {
-      const res = await fetch(state.gsheetUrl, { method: 'POST', body: JSON.stringify({ records: state.records.map(r => ({ ...r, calc: calcRecord(r) })) }) });
-      const data = await res.json();
-      if (data.ok) {
-        state.lastSynced = data.syncedAt || new Date().toLocaleString();
-        saveState();
-        document.getElementById('gsheet-status').textContent = `Last synced: ${state.lastSynced} (${data.count} head)`;
-      } else throw new Error(data.error || 'Sync failed');
-    } catch (err) {
-      document.getElementById('gsheet-status').textContent = 'Sync error: ' + err.message;
-    }
-  });
+  document.getElementById('btn-push-gsheet').addEventListener('click', () => pushToGoogleSheets(false));
+  document.getElementById('btn-sync-quick').addEventListener('click', () => pushToGoogleSheets(false));
   document.getElementById('btn-pull-gsheet').addEventListener('click', async () => {
     if (!state.gsheetUrl) return alert('Paste your Google Apps Script /exec URL first.');
     document.getElementById('gsheet-status').textContent = 'Loading from Google Sheets...';
@@ -2159,13 +2236,12 @@ document.addEventListener('DOMContentLoaded', () => {
         state.records = data.records;
         state.lastSynced = data.syncedAt || new Date().toLocaleString();
         state.isSample = false;
-        saveState(); renderAll();
+        saveState(true); renderAll();
       } else throw new Error(data.error || 'Load failed');
     } catch (err) {
       document.getElementById('gsheet-status').textContent = 'Load error: ' + err.message;
     }
   });
-  document.getElementById('btn-sync-quick').addEventListener('click', () => document.getElementById('btn-push-gsheet').click());
 });
 </script>
 </body>
