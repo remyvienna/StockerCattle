@@ -126,7 +126,7 @@
     <div id="sample-banner" class="hidden mb-4 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
       <div class="flex items-center gap-2">
         <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-        <span>Showing starter sample records (including two <strong>Yellow #412</strong> head so you can test duplicate tag warnings immediately).</span>
+        <span>Showing starter sample records (including two <strong>Yellow #412</strong> head so you can test duplicate tag warnings &amp; quick delete).</span>
       </div>
       <button id="btn-clear-sample" type="button" class="font-semibold underline hover:text-amber-700 whitespace-nowrap">Clear sample data</button>
     </div>
@@ -232,9 +232,14 @@
           <span id="batch-selected-count">0 selected</span>
           <button id="btn-batch-clear" type="button" class="text-xs font-normal text-emerald-100 hover:text-white underline">Clear</button>
         </div>
-        <button id="btn-open-batch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-saddle-500 hover:bg-saddle-600 text-xs sm:text-sm font-semibold text-white transition">
-          <i data-lucide="layers" class="w-4 h-4"></i> Batch Action
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-batch-delete-selected" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-xs sm:text-sm font-semibold text-white transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Delete Selected
+          </button>
+          <button id="btn-open-batch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-saddle-500 hover:bg-saddle-600 text-xs sm:text-sm font-semibold text-white transition">
+            <i data-lucide="layers" class="w-4 h-4"></i> Batch Action
+          </button>
+        </div>
       </div>
 
       <!-- Desktop Table -->
@@ -778,9 +783,14 @@
           </div>
 
           <!-- Duplicate Ear Tag Warning -->
-          <div id="dup-tag-warning" class="hidden flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-            <span id="dup-tag-warning-text"></span>
+          <div id="dup-tag-warning" class="hidden flex flex-wrap items-start justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <div class="flex items-start gap-2 flex-1 min-w-[200px]">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+              <span id="dup-tag-warning-text"></span>
+            </div>
+            <button id="btn-delete-other-dup" type="button" class="hidden px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold whitespace-nowrap">
+              Delete Other Duplicate
+            </button>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -985,6 +995,7 @@
       </div>
 
       <form id="batch-form" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 scrollbar-thin">
+        <!-- Tag, Purchase, Sale & Status -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="b-tag-type" class="block text-xs font-medium text-stone-700 mb-1">Ear Tag Type</label>
@@ -1009,6 +1020,7 @@
           <span id="batch-dup-tag-warning-text"></span>
         </div>
 
+        <!-- Append Lease Entry -->
         <div class="bg-ranch-50/70 border border-ranch-100 rounded-xl p-3 space-y-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Append Lease Entry</h3>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1017,6 +1029,59 @@
             <input id="b-lease-loc" type="text" placeholder="Location" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
             <input id="b-lease-earned" type="number" step="0.01" placeholder="$/head" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
           </div>
+        </div>
+
+        <!-- Add Worming Entry (with On-Hand Inventory Pull) -->
+        <div class="space-y-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Worming Entry (appends to selected head)</h3>
+          <select id="b-worm-inv" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
+            <option value="">— Pull from On-Hand Wormer Inventory (optional) —</option>
+          </select>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="b-worm-date" class="block text-[11px] font-medium text-stone-700 mb-1">Date</label>
+              <input id="b-worm-date" type="date" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="b-worm-type" class="block text-[11px] font-medium text-stone-700 mb-1">Type</label>
+              <input id="b-worm-type" type="text" placeholder="e.g. Ivermectin" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="b-worm-amt" class="block text-[11px] font-medium text-stone-700 mb-1">Amount (mL)</label>
+              <input id="b-worm-amt" type="number" step="0.1" min="0" placeholder="e.g. 20" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="b-worm-price" class="block text-[11px] font-medium text-stone-700 mb-1">Price / Head ($)</label>
+              <input id="b-worm-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Medication Entry (with On-Hand Inventory Pull) -->
+        <div class="space-y-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Medication Entry (appends to selected head)</h3>
+          <select id="b-med-inv" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
+            <option value="">— Pull from On-Hand Medication Inventory (optional) —</option>
+          </select>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="b-med-date" class="block text-[11px] font-medium text-stone-700 mb-1">Date</label>
+              <input id="b-med-date" type="date" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="b-med-type" class="block text-[11px] font-medium text-stone-700 mb-1">Medication Type</label>
+              <input id="b-med-type" type="text" placeholder="e.g. Draxxin" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="b-med-amt" class="block text-[11px] font-medium text-stone-700 mb-1">Amount (mL)</label>
+              <input id="b-med-amt" type="number" step="0.1" min="0" placeholder="e.g. 5" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label for="b-med-price" class="block text-[11px] font-medium text-stone-700 mb-1">Price / Head ($)</label>
+              <input id="b-med-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+          </div>
+          <input id="b-med-notes" type="text" placeholder="Optional medication note" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
         </div>
       </form>
 
@@ -1210,6 +1275,16 @@ function calcRecord(r) {
   return { purchaseTotal, saleTotal, feedCost, wormingTotal, medTotal, leaseTotal, dof, weightGain, adg, profitNoLease, profitWithLease };
 }
 
+/* ==================== DELETE HEAD HELPER ==================== */
+function deleteRecordById(id, label = 'this head') {
+  if (!id || !confirm(`Delete ${label} permanently?`)) return false;
+  state.records = state.records.filter(r => r.id !== id);
+  selectedIds.delete(id);
+  saveState();
+  renderAll();
+  return true;
+}
+
 /* ==================== DUPLICATE TAG HELPERS ==================== */
 function tagComboKey(tagNumber, tagColor) {
   const num = String(tagNumber || '').trim().toLowerCase();
@@ -1252,10 +1327,13 @@ function updateDuplicateTagWarning() {
   const tagColor = document.getElementById('f-tag-color').value;
   const box = document.getElementById('dup-tag-warning');
   const text = document.getElementById('dup-tag-warning-text');
+  const delOtherBtn = document.getElementById('btn-delete-other-dup');
 
   const matches = findDuplicateTag(tagNumber, tagColor, id);
   if (!matches.length) {
     box.classList.add('hidden');
+    delOtherBtn.classList.add('hidden');
+    delOtherBtn.onclick = null;
     text.textContent = '';
     return;
   }
@@ -1263,6 +1341,16 @@ function updateDuplicateTagWarning() {
   const details = matches.map(m => [m.sex, m.breed, m.purchaseDate ? `bought ${m.purchaseDate}` : ''].filter(Boolean).join(', ')).filter(Boolean).join(' | ');
   text.textContent = `Warning: Duplicate tag detected (${label}). Another record already uses this exact tag number and color${details ? ` — ${details}` : ''}.`;
   box.classList.remove('hidden');
+
+  // One-click delete of the other duplicate record
+  const firstMatch = matches[0];
+  delOtherBtn.classList.remove('hidden');
+  delOtherBtn.onclick = () => {
+    if (deleteRecordById(firstMatch.id, `the other duplicate (${label})`)) {
+      updateDuplicateTagWarning();
+    }
+  };
+
   if (window.lucide) lucide.createIcons();
 }
 
@@ -1279,16 +1367,28 @@ function buildDuplicateFlagsHtml() {
   return dupGroups.map(g => {
     const label = `${g.color ? g.color + ' ' : ''}#${g.number}`;
     const firstId = g.items[0].id;
-    return `
-      <div class="flex items-start justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-        <div class="flex items-start gap-2">
-          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
-          <div>
-            <span class="font-bold">Duplicate Tag: ${label}</span>
-            <p class="text-[11px] text-amber-800">${g.items.length} records share this exact tag number and color.</p>
-          </div>
+    const rowsHtml = g.items.map(item => `
+      <div class="flex items-center justify-between gap-2 pt-1.5 mt-1.5 border-t border-amber-200/70">
+        <span class="text-[11px] text-amber-900 truncate">${[item.sex || '?', item.breed || '?', item.purchaseDate ? 'bought ' + item.purchaseDate : 'no date'].join(' · ')}</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="openAnimalModal('${item.id}')" class="text-[11px] font-semibold text-amber-900 underline">Edit</button>
+          <button type="button" onclick="deleteRecordById('${item.id}', '${label} (${item.sex || 'head'})')" class="px-2 py-0.5 rounded bg-red-600 hover:bg-red-700 text-white text-[10px] font-semibold">Delete</button>
         </div>
-        <button type="button" onclick="openAnimalModal('${firstId}')" class="text-[11px] font-semibold text-amber-900 underline whitespace-nowrap">Review</button>
+      </div>
+    `).join('');
+    return `
+      <div class="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+            <div>
+              <span class="font-bold">Duplicate Tag: ${label}</span>
+              <p class="text-[11px] text-amber-800">${g.items.length} records share this exact tag number and color.</p>
+            </div>
+          </div>
+          <button type="button" onclick="openAnimalModal('${firstId}')" class="text-[11px] font-semibold text-amber-900 underline whitespace-nowrap">Review</button>
+        </div>
+        ${rowsHtml}
       </div>
     `;
   }).join('');
@@ -1547,6 +1647,7 @@ function renderHerd() {
   const tbody = document.getElementById('herd-table-body');
   tbody.innerHTML = list.map(r => {
     const c = calcRecord(r);
+    const label = `${r.tagColor ? r.tagColor + ' ' : ''}#${r.tagNumber}`;
     const dupCount = isDuplicateTag(r, dupMap);
     const dupBadge = dupCount
       ? `<span class="inline-flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-semibold" title="Duplicate tag number and color (${dupCount} head)">
@@ -1559,7 +1660,7 @@ function renderHerd() {
           <input type="checkbox" class="row-check w-4 h-4 accent-ranch-800 rounded cursor-pointer" data-id="${r.id}" ${selectedIds.has(r.id) ? 'checked' : ''} />
         </td>
         <td class="py-2.5 px-3 whitespace-nowrap">
-          <span class="font-bold text-stone-900">${r.tagColor ? r.tagColor + ' ' : ''}#${r.tagNumber}</span>${dupBadge}
+          <span class="font-bold text-stone-900">${label}</span>${dupBadge}
           <div class="text-[10px] text-stone-500">${r.tagType || '—'} ${r.backTag ? '· ' + r.backTag : ''}</div>
         </td>
         <td class="py-2.5 px-3">
@@ -1576,8 +1677,9 @@ function renderHerd() {
         <td class="py-2.5 px-3 text-right font-semibold text-ranch-800 whitespace-nowrap">${money(c.leaseTotal)}</td>
         <td class="py-2.5 px-3 text-right font-bold ${c.profitNoLease >= 0 ? 'text-ranch-800' : 'text-red-700'} whitespace-nowrap">${money(c.profitNoLease)}</td>
         <td class="py-2.5 px-3 text-right font-bold ${c.profitWithLease >= 0 ? 'text-ranch-800' : 'text-red-700'} whitespace-nowrap">${money(c.profitWithLease)}</td>
-        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+        <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-1">
           <button type="button" onclick="openAnimalModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-ranch-50 hover:bg-ranch-100 text-ranch-800 font-semibold text-[11px]">Edit</button>
+          <button type="button" onclick="deleteRecordById('${r.id}', '${label}')" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-[11px]" title="Delete">Del</button>
         </td>
       </tr>
     `;
@@ -1586,6 +1688,7 @@ function renderHerd() {
   const cards = document.getElementById('herd-card-list');
   cards.innerHTML = list.map(r => {
     const c = calcRecord(r);
+    const label = `${r.tagColor ? r.tagColor + ' ' : ''}#${r.tagNumber}`;
     const dupCount = isDuplicateTag(r, dupMap);
     const dupBadge = dupCount
       ? `<span class="inline-flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-semibold">
@@ -1598,11 +1701,14 @@ function renderHerd() {
           <div class="flex items-center gap-2">
             <input type="checkbox" class="row-check w-4 h-4 accent-ranch-800 rounded" data-id="${r.id}" ${selectedIds.has(r.id) ? 'checked' : ''} />
             <div>
-              <span class="font-bold text-sm">${r.tagColor ? r.tagColor + ' ' : ''}#${r.tagNumber}</span>${dupBadge}
+              <span class="font-bold text-sm">${label}</span>${dupBadge}
               <p class="text-[11px] text-stone-500">${r.sex || '—'} · ${r.breed || '—'} · ${r.purchaseDate || 'No date'}</p>
             </div>
           </div>
-          <button type="button" onclick="openAnimalModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-ranch-50 text-ranch-800 text-xs font-semibold">Edit</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openAnimalModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-ranch-50 text-ranch-800 text-xs font-semibold">Edit</button>
+            <button type="button" onclick="deleteRecordById('${r.id}', '${label}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 text-xs font-semibold">Del</button>
+          </div>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-1 border-t border-stone-100 text-xs">
           <div><span class="text-[10px] text-stone-400 block">Lease Rev</span><span class="font-semibold text-ranch-800">${money(c.leaseTotal)}</span></div>
@@ -1780,9 +1886,9 @@ function deleteTagExpense(id) {
 }
 
 /* ==================== ANIMAL MODAL & PREV/NEXT NAV ==================== */
-function buildInvSelectOptions(category) {
+function buildInvSelectOptions(category, placeholder = '— Select from On-Hand —') {
   const items = state.inventory.filter(i => !category || i.category === category);
-  return '<option value="">— Select from On-Hand —</option>' + items.map(i => {
+  return `<option value="">${placeholder}</option>` + items.map(i => {
     const perMl = i.bottleMl > 0 ? (i.price / i.bottleMl) : 0;
     return `<option value="${i.id}" data-name="${i.name}" data-perml="${perMl}">${i.name} ($${perMl.toFixed(4)}/mL)</option>`;
   }).join('');
@@ -2061,10 +2167,37 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btn-batch-clear').addEventListener('click', () => { selectedIds.clear(); renderHerd(); });
 
-  // Batch modal
+  // Batch Delete Selected
+  document.getElementById('btn-batch-delete-selected').addEventListener('click', () => {
+    const count = selectedIds.size;
+    if (!count || !confirm(`Delete ${count} selected head permanently?`)) return;
+    state.records = state.records.filter(r => !selectedIds.has(r.id));
+    selectedIds.clear();
+    saveState();
+    renderAll();
+  });
+
+  // Batch modal inventory pull wiring
+  const syncBatchInv = (selId, typeId, amtId, priceId) => {
+    const sel = document.getElementById(selId);
+    const opt = sel.selectedOptions[0];
+    if (!opt || !opt.value) return;
+    document.getElementById(typeId).value = opt.dataset.name || '';
+    const ml = parseFloat(document.getElementById(amtId).value) || 0;
+    const perMl = parseFloat(opt.dataset.perml) || 0;
+    if (ml > 0 && perMl > 0) document.getElementById(priceId).value = (ml * perMl).toFixed(2);
+  };
+  document.getElementById('b-worm-inv').addEventListener('change', () => syncBatchInv('b-worm-inv', 'b-worm-type', 'b-worm-amt', 'b-worm-price'));
+  document.getElementById('b-worm-amt').addEventListener('input', () => syncBatchInv('b-worm-inv', 'b-worm-type', 'b-worm-amt', 'b-worm-price'));
+  document.getElementById('b-med-inv').addEventListener('change', () => syncBatchInv('b-med-inv', 'b-med-type', 'b-med-amt', 'b-med-price'));
+  document.getElementById('b-med-amt').addEventListener('input', () => syncBatchInv('b-med-inv', 'b-med-type', 'b-med-amt', 'b-med-price'));
+
+  // Batch modal open
   document.getElementById('btn-open-batch').addEventListener('click', () => {
     document.getElementById('batch-form').reset();
     document.getElementById('batch-modal-count').textContent = selectedIds.size;
+    document.getElementById('b-worm-inv').innerHTML = buildInvSelectOptions('Wormer', '— Pull from On-Hand Wormer Inventory (optional) —');
+    document.getElementById('b-med-inv').innerHTML = buildInvSelectOptions('Medication', '— Pull from On-Hand Medication Inventory (optional) —');
     updateBatchDuplicateWarning();
     document.getElementById('batch-modal').classList.remove('hidden');
   });
@@ -2078,10 +2211,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const newType = document.getElementById('b-tag-type').value;
     const newYard = document.getElementById('b-purchase-yard').value.trim();
+
     const lStart = document.getElementById('b-lease-start').value;
     const lEnd = document.getElementById('b-lease-end').value;
     const lLoc = document.getElementById('b-lease-loc').value.trim();
     const lEarned = parseFloat(document.getElementById('b-lease-earned').value) || 0;
+
+    const wDate = document.getElementById('b-worm-date').value;
+    const wType = document.getElementById('b-worm-type').value.trim();
+    const wAmtVal = document.getElementById('b-worm-amt').value.trim();
+    const wPrice = parseFloat(document.getElementById('b-worm-price').value) || 0;
+
+    const mDate = document.getElementById('b-med-date').value;
+    const mType = document.getElementById('b-med-type').value.trim();
+    const mAmtVal = document.getElementById('b-med-amt').value.trim();
+    const mPrice = parseFloat(document.getElementById('b-med-price').value) || 0;
+    const mNotes = document.getElementById('b-med-notes').value.trim();
 
     state.records.forEach(r => {
       if (!selectedIds.has(r.id)) return;
@@ -2091,6 +2236,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (lStart || lLoc || lEarned) {
         if (!Array.isArray(r.leases)) r.leases = [];
         r.leases.push({ startDate: lStart, endDate: lEnd, location: lLoc, earned: lEarned });
+      }
+      if (wDate || wType || wAmtVal || wPrice) {
+        if (!Array.isArray(r.wormings)) r.wormings = [];
+        r.wormings.push({ date: wDate, type: wType, amount: wAmtVal ? wAmtVal + ' mL' : '', price: wPrice });
+      }
+      if (mDate || mType || mAmtVal || mPrice || mNotes) {
+        if (!Array.isArray(r.medications)) r.medications = [];
+        r.medications.push({ date: mDate, type: mType, amount: mAmtVal ? mAmtVal + ' mL' : '', price: mPrice, notes: mNotes });
       }
     });
     saveState(); selectedIds.clear();
@@ -2129,9 +2282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-delete-in-modal').addEventListener('click', () => {
     const id = document.getElementById('f-id').value;
-    if (!id || !confirm('Delete this head permanently?')) return;
-    state.records = state.records.filter(r => r.id !== id);
-    saveState(); closeAnimalModal(); renderAll();
+    if (deleteRecordById(id, 'this head')) closeAnimalModal();
   });
 
   // Expenses forms
