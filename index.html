@@ -298,7 +298,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-stone-200 bg-stone-50 flex items-center justify-between">
             <h2 class="text-sm font-bold text-stone-900">Medication Log</h2>
-            <span class="text-xs text-stone-500">Multi-day treatments</span>
+            <span class="text-xs text-stone-500">Multi-day treatments &amp; [Vax]</span>
           </div>
           <div id="health-meds-list" class="divide-y divide-stone-100 max-h-96 overflow-y-auto scrollbar-thin"></div>
         </div>
@@ -1055,6 +1055,56 @@
             <input id="b-lease-earned" type="number" step="0.01" placeholder="$/head" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
           </div>
         </div>
+
+        <!-- Add Wormer Entry to All Selected -->
+        <div class="space-y-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Wormer Entry (appends to selected head)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <select id="b-worm-inv" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
+              <option value="">— From On-Hand (optional) —</option>
+            </select>
+            <input id="b-worm-date" type="date" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            <input id="b-worm-type" type="text" placeholder="Wormer name" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            <div class="flex gap-1.5">
+              <input id="b-worm-ml" type="number" step="0.1" min="0" placeholder="mL" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+              <input id="b-worm-price" type="number" step="0.01" min="0" placeholder="$ / hd" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Medication Entry to All Selected -->
+        <div class="space-y-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Medication Entry (appends to selected head)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <select id="b-med-inv" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
+              <option value="">— From On-Hand (optional) —</option>
+            </select>
+            <input id="b-med-date" type="date" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            <input id="b-med-type" type="text" placeholder="Medication name" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            <div class="flex gap-1.5">
+              <input id="b-med-ml" type="number" step="0.1" min="0" placeholder="mL" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+              <input id="b-med-price" type="number" step="0.01" min="0" placeholder="$ / hd" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+          </div>
+          <input id="b-med-notes" type="text" placeholder="Optional medication note" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+        </div>
+
+        <!-- Add Vaccination Entry to All Selected -->
+        <div class="space-y-2.5 bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Vaccination Entry (appends to selected head)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <select id="b-vax-inv" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
+              <option value="">— From On-Hand (optional) —</option>
+            </select>
+            <input id="b-vax-date" type="date" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            <input id="b-vax-type" type="text" placeholder="e.g. Vista 5 SQ, 7-Way" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            <div class="flex gap-1.5">
+              <input id="b-vax-ml" type="number" step="0.1" min="0" placeholder="mL" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+              <input id="b-vax-price" type="number" step="0.01" min="0" placeholder="$ / hd" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+            </div>
+          </div>
+          <input id="b-vax-notes" type="text" placeholder="Optional lot #, booster date, or vaccine note" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
+        </div>
       </form>
 
       <div class="px-4 sm:px-6 py-3 bg-stone-50 border-t border-stone-200 flex items-center justify-end gap-2 shrink-0">
@@ -1359,6 +1409,27 @@ function updateBatchDuplicateWarning() {
   text.textContent = `Warning: Setting Ear Tag Color to "${colorEl.value.trim()}" will create duplicate tag(s): ${collisions.slice(0, 6).join(', ')}.`;
   box.classList.remove('hidden');
   if (window.lucide) lucide.createIcons();
+}
+
+function wireBatchInventoryPicker(selId, typeId, mlId, priceId, category) {
+  const sel = document.getElementById(selId);
+  const nameEl = document.getElementById(typeId);
+  const mlEl = document.getElementById(mlId);
+  const priceEl = document.getElementById(priceId);
+  if (!sel || !nameEl || !mlEl || !priceEl) return;
+
+  sel.innerHTML = buildInvSelectOptions(category);
+
+  const recalc = () => {
+    const opt = sel.selectedOptions[0];
+    if (!opt || !opt.value) return;
+    nameEl.value = opt.dataset.name || nameEl.value;
+    const ml = parseFloat(mlEl.value) || 0;
+    const perMl = parseFloat(opt.dataset.perml) || 0;
+    if (ml > 0 && perMl > 0) priceEl.value = (ml * perMl).toFixed(2);
+  };
+  sel.onchange = recalc;
+  mlEl.oninput = recalc;
 }
 
 /* ==================== STARTUP SYNC BANNER ==================== */
@@ -2101,6 +2172,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // Batch modal
   document.getElementById('btn-open-batch').addEventListener('click', () => {
     document.getElementById('batch-form').reset();
+    wireBatchInventoryPicker('b-worm-inv', 'b-worm-type', 'b-worm-ml', 'b-worm-price', 'Wormer');
+    wireBatchInventoryPicker('b-med-inv', 'b-med-type', 'b-med-ml', 'b-med-price', 'Medication');
+    wireBatchInventoryPicker('b-vax-inv', 'b-vax-type', 'b-vax-ml', 'b-vax-price', '');
     document.getElementById('batch-modal-count').textContent = selectedIds.size;
     updateBatchDuplicateWarning();
     document.getElementById('batch-modal').classList.remove('hidden');
@@ -2117,10 +2191,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const newYard = document.getElementById('b-purchase-yard').value.trim();
     const newBreed = document.getElementById('b-breed').value.trim();
     const newHideColor = document.getElementById('b-color').value.trim();
+
     const lStart = document.getElementById('b-lease-start').value;
     const lEnd = document.getElementById('b-lease-end').value;
     const lLoc = document.getElementById('b-lease-loc').value.trim();
     const lEarned = parseFloat(document.getElementById('b-lease-earned').value) || 0;
+
+    const wDate = document.getElementById('b-worm-date').value;
+    const wType = document.getElementById('b-worm-type').value.trim();
+    const wMl = document.getElementById('b-worm-ml').value.trim();
+    const wPrice = parseFloat(document.getElementById('b-worm-price').value) || 0;
+
+    const mDate = document.getElementById('b-med-date').value;
+    const mType = document.getElementById('b-med-type').value.trim();
+    const mMl = document.getElementById('b-med-ml').value.trim();
+    const mPrice = parseFloat(document.getElementById('b-med-price').value) || 0;
+    const mNotes = document.getElementById('b-med-notes').value.trim();
+
+    const vDate = document.getElementById('b-vax-date').value;
+    const vType = document.getElementById('b-vax-type').value.trim();
+    const vMl = document.getElementById('b-vax-ml').value.trim();
+    const vPrice = parseFloat(document.getElementById('b-vax-price').value) || 0;
+    const vNotes = document.getElementById('b-vax-notes').value.trim();
 
     state.records.forEach(r => {
       if (!selectedIds.has(r.id)) return;
@@ -2132,6 +2224,24 @@ document.addEventListener('DOMContentLoaded', () => {
       if (lStart || lLoc || lEarned) {
         if (!Array.isArray(r.leases)) r.leases = [];
         r.leases.push({ startDate: lStart, endDate: lEnd, location: lLoc, earned: lEarned });
+      }
+      if (wDate || wType || wPrice) {
+        if (!Array.isArray(r.wormings)) r.wormings = [];
+        r.wormings.push({ date: wDate, type: wType, amount: wMl ? wMl + ' mL' : '', price: wPrice });
+      }
+      if (mDate || mType || mPrice) {
+        if (!Array.isArray(r.medications)) r.medications = [];
+        r.medications.push({ date: mDate, type: mType, amount: mMl ? mMl + ' mL' : '', price: mPrice, notes: mNotes });
+      }
+      if (vDate || vType || vPrice) {
+        if (!Array.isArray(r.medications)) r.medications = [];
+        r.medications.push({
+          date: vDate,
+          type: vType ? `[Vax] ${vType}` : '[Vax]',
+          amount: vMl ? vMl + ' mL' : '',
+          price: vPrice,
+          notes: vNotes
+        });
       }
     });
     saveState(); selectedIds.clear();
@@ -2287,6 +2397,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-```[cite: 2]
-
-Save this as `index.html` and upload it directly to the root of your GitHub repository (or paste it over your existing `index.html` in GitHub's web editor and commit)[cite: 1].
