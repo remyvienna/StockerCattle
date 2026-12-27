@@ -615,7 +615,7 @@
               <i data-lucide="sheet" class="w-5 h-5 text-emerald-700"></i>
               Google Sheets Sync (Apps Script)
             </h2>
-            <p class="text-xs text-stone-500 mt-0.5">Save your herd, medications, wormings, leases, and expenses directly to Google Sheets.</p>
+            <p class="text-xs text-stone-500 mt-0.5">Save and load your herd, on-hand medications/wormers, hay, and tag expenses with Google Sheets.</p>
           </div>
 
           <div class="space-y-2">
@@ -641,7 +641,7 @@
                 Auto-save to Google Sheets after every change
               </label>
               <p class="text-[11px] text-stone-500">
-                Automatically pushes your herd to your saved <span class="font-mono">/exec</span> URL whenever you add, edit, batch-update, or delete a head (debounced by 1.5s).
+                Automatically pushes your herd, inventory, and expenses to your saved <span class="font-mono">/exec</span> URL whenever you add, edit, batch-update, or delete a record (debounced by 1.5s).
               </p>
             </div>
 
@@ -662,7 +662,7 @@
           </div>
           <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
             <p class="font-bold text-stone-900 mb-1">2. Upload as <span class="font-mono">index.html</span></p>
-            <p>Upload this downloaded HTML file to the root of your repo as <span class="font-mono">index.html</span>.</p>
+            <p>Upload this HTML file to the root of your repo as <span class="font-mono">index.html</span>.</p>
           </div>
           <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
             <p class="font-bold text-stone-900 mb-1">3. Enable GitHub Pages</p>
@@ -1237,14 +1237,17 @@ async function pushToGoogleSheets(silent = false) {
     const res = await fetch(state.gsheetUrl, {
       method: 'POST',
       body: JSON.stringify({
-        records: state.records.map(r => ({ ...r, calc: calcRecord(r) }))
+        records: state.records.map(r => ({ ...r, calc: calcRecord(r) })),
+        inventory: state.inventory,
+        hayExpenses: state.hayExpenses,
+        tagExpenses: state.tagExpenses
       })
     });
     const data = await res.json();
     if (data.ok) {
       state.lastSynced = data.syncedAt || new Date().toLocaleString();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (statusEl) statusEl.textContent = `Last synced: ${state.lastSynced} (${data.count} head)${silent ? ' · Auto-saved' : ''}`;
+      if (statusEl) statusEl.textContent = `Last synced: ${state.lastSynced} (${data.count} head, ${state.inventory.length} meds)${silent ? ' · Auto-saved' : ''}`;
     } else {
       throw new Error(data.error || 'Sync failed');
     }
@@ -2385,6 +2388,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (data.ok && Array.isArray(data.records)) {
         if (!data.records.length && state.records.length && !confirm('Google Sheet returned 0 head. Overwrite local herd anyway?')) return;
         state.records = data.records;
+        if (Array.isArray(data.inventory)) state.inventory = data.inventory;
+        if (Array.isArray(data.hayExpenses)) state.hayExpenses = data.hayExpenses;
+        if (Array.isArray(data.tagExpenses)) state.tagExpenses = data.tagExpenses;
         state.lastSynced = data.syncedAt || new Date().toLocaleString();
         state.isSample = false;
         saveState(true); renderAll();
