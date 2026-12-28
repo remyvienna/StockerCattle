@@ -48,7 +48,6 @@
   <header class="bg-ranch-900 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
       <div class="flex items-center justify-between gap-2 pb-2.5">
-        <!-- Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-saddle-500 flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm shrink-0">
             JR
@@ -59,7 +58,6 @@
           </div>
         </div>
 
-        <!-- Primary Actions -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button id="btn-quick-import" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-ranch-700 hover:bg-ranch-600 text-xs font-medium text-white border border-white/15 transition" title="Import Excel or Sync">
             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
@@ -298,7 +296,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-stone-200 bg-stone-50 flex items-center justify-between">
             <h2 class="text-sm font-bold text-stone-900">Medication Log</h2>
-            <span class="text-xs text-stone-500">Sorted by Date, then Tag #</span>
+            <span class="text-xs text-stone-500">Sorted newest date first</span>
           </div>
           <div id="health-meds-list" class="divide-y divide-stone-100 max-h-96 overflow-y-auto scrollbar-thin"></div>
         </div>
@@ -306,7 +304,7 @@
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
           <div class="px-4 py-3 border-b border-stone-200 bg-stone-50 flex items-center justify-between">
             <h2 class="text-sm font-bold text-stone-900">Worming Log</h2>
-            <span class="text-xs text-stone-500">Sorted by Date, then Tag #</span>
+            <span class="text-xs text-stone-500">Sorted newest date first</span>
           </div>
           <div id="health-worm-list" class="divide-y divide-stone-100 max-h-96 overflow-y-auto scrollbar-thin"></div>
         </div>
@@ -409,7 +407,6 @@
           </div>
           <div class="flex items-end gap-1.5">
             <button type="submit" id="btn-save-hay" class="flex-1 px-3 py-1.5 rounded-lg bg-ranch-800 hover:bg-ranch-700 text-white text-xs font-semibold transition">Add</button>
-            <button type="button" id="btn-cancel-hay" class="hidden px-2 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs">Cancel</button>
           </div>
         </form>
 
@@ -449,7 +446,6 @@
         </div>
 
         <form id="inv-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
-          <input type="hidden" id="inv-id" />
           <div>
             <label class="block text-[11px] font-medium text-stone-700 mb-1">Category</label>
             <select id="inv-cat" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
@@ -475,7 +471,6 @@
           </div>
           <div class="flex items-end gap-1.5">
             <button type="submit" id="btn-save-inv" class="flex-1 px-3 py-1.5 rounded-lg bg-ranch-800 hover:bg-ranch-700 text-white text-xs font-semibold transition">Add</button>
-            <button type="button" id="btn-cancel-inv" class="hidden px-2 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs">Cancel</button>
           </div>
         </form>
 
@@ -615,7 +610,7 @@
               <i data-lucide="sheet" class="w-5 h-5 text-emerald-700"></i>
               Google Sheets Sync (Apps Script)
             </h2>
-            <p class="text-xs text-stone-500 mt-0.5">Save and load your herd, on-hand medications/wormers, hay, and tag expenses with Google Sheets.</p>
+            <p class="text-xs text-stone-500 mt-0.5">Save your herd, medications, wormings, leases, inventory, and expenses directly to Google Sheets.</p>
           </div>
 
           <div class="space-y-2">
@@ -633,19 +628,11 @@
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
               </button>
             </div>
-
-            <!-- Autosave Options -->
-            <div class="pt-3 mt-2 border-t border-stone-200 space-y-1.5">
-              <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
-                <input id="auto-sync-sheets" type="checkbox" class="w-4 h-4 accent-emerald-700 rounded" />
-                Auto-save to Google Sheets after every change
-              </label>
-              <p class="text-[11px] text-stone-500">
-                Automatically pushes your herd, inventory, and expenses to your saved <span class="font-mono">/exec</span> URL whenever you add, edit, batch-update, or delete a record (debounced by 1.5s).
-              </p>
-            </div>
-
-            <p id="gsheet-status" class="text-[11px] text-stone-500 pt-1">Not synced yet.</p>
+            <label class="inline-flex items-center gap-2 pt-2 text-xs text-stone-700 cursor-pointer">
+              <input id="auto-sync-sheets" type="checkbox" class="w-4 h-4 accent-emerald-700 rounded" />
+              <span>Auto-save to Google Sheets after every change</span>
+            </label>
+            <p id="gsheet-status" class="text-[11px] text-stone-500">Not synced yet.</p>
           </div>
         </div>
       </div>
@@ -777,7 +764,6 @@
             </div>
           </div>
 
-          <!-- Duplicate Ear Tag Warning -->
           <div id="dup-tag-warning" class="hidden flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
             <span id="dup-tag-warning-text"></span>
@@ -840,15 +826,15 @@
             </div>
             <div>
               <label for="f-feed-price" class="block text-xs font-medium text-stone-700 mb-1">Feed Price ($)</label>
-              <input id="f-feed-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg feed-part" />
+              <input id="f-feed-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
             </div>
             <div>
               <label for="f-supplement-price" class="block text-xs font-medium text-stone-700 mb-1">Supplement Price ($)</label>
-              <input id="f-supplement-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg feed-part" />
+              <input id="f-supplement-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
             </div>
             <div>
               <label for="f-grain-price" class="block text-xs font-medium text-stone-700 mb-1">Grain Price ($)</label>
-              <input id="f-grain-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg feed-part" />
+              <input id="f-grain-price" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
             </div>
           </div>
         </div>
@@ -957,13 +943,9 @@
         <div class="flex items-center gap-2">
           <button id="btn-delete-in-modal" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-700 hover:bg-red-50">Delete Head</button>
           <div id="modal-nav-wrap" class="hidden flex items-center gap-1.5">
-            <button id="btn-prev-record" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-stone-700 transition">
-              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Previous
-            </button>
-            <span id="modal-nav-pos" class="text-[11px] font-medium text-stone-500 px-1 whitespace-nowrap">1 / 1</span>
-            <button id="btn-next-record" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-medium text-stone-700 transition">
-              Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-            </button>
+            <button id="btn-prev-record" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-medium">Prev</button>
+            <span id="modal-nav-pos" class="text-[11px] font-medium text-stone-500">1 / 1</span>
+            <button id="btn-next-record" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-medium">Next</button>
           </div>
         </div>
         <div class="flex items-center gap-2 ml-auto">
@@ -1001,46 +983,8 @@
             <label for="b-purchase-yard" class="block text-xs font-medium text-stone-700 mb-1">Purchase Sale Yard</label>
             <input id="b-purchase-yard" list="yard-list" type="text" placeholder="Leave unchanged" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg" />
           </div>
-          <div>
-            <label for="b-breed" class="block text-xs font-medium text-stone-700 mb-1">Breed</label>
-            <select id="b-breed" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white">
-              <option value="">— Leave unchanged —</option>
-              <option value="X bred">X bred</option>
-              <option value="Angus">Angus</option>
-              <option value="Charolais">Charolais</option>
-              <option value="Corriente">Corriente</option>
-              <option value="Brahman">Brahman</option>
-              <option value="Hereford">Hereford</option>
-              <option value="Charangus">Charangus</option>
-              <option value="Char x Corriente">Char x Corriente</option>
-              <option value="Angus X">Angus X</option>
-              <option value="Angus x Holstein">Angus x Holstein</option>
-              <option value="Braford">Braford</option>
-              <option value="Brangus">Brangus</option>
-              <option value="other">other</option>
-            </select>
-          </div>
-          <div>
-            <label for="b-color" class="block text-xs font-medium text-stone-700 mb-1">Color</label>
-            <select id="b-color" class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg bg-white">
-              <option value="">— Leave unchanged —</option>
-              <option value="Black">Black</option>
-              <option value="Gray">Gray</option>
-              <option value="Red">Red</option>
-              <option value="Dark Red">Dark Red</option>
-              <option value="Brindle">Brindle</option>
-              <option value="Red Brindle">Red Brindle</option>
-              <option value="White">White</option>
-              <option value="Yellow">Yellow</option>
-              <option value="Black Roan">Black Roan</option>
-              <option value="Red Road">Red Road</option>
-              <option value="Dark Brown">Dark Brown</option>
-              <option value="Brown">Brown</option>
-            </select>
-          </div>
         </div>
 
-        <!-- Batch Duplicate Tag Warning -->
         <div id="batch-dup-tag-warning" class="hidden flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
           <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
           <span id="batch-dup-tag-warning-text"></span>
@@ -1054,56 +998,6 @@
             <input id="b-lease-loc" type="text" placeholder="Location" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
             <input id="b-lease-earned" type="number" step="0.01" placeholder="$/head" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
           </div>
-        </div>
-
-        <!-- Add Wormer Entry to All Selected -->
-        <div class="space-y-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Wormer Entry (appends to selected head)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <select id="b-worm-inv" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
-              <option value="">— From On-Hand (optional) —</option>
-            </select>
-            <input id="b-worm-date" type="date" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            <input id="b-worm-type" type="text" placeholder="Wormer name" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            <div class="flex gap-1.5">
-              <input id="b-worm-ml" type="number" step="0.1" min="0" placeholder="mL" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-              <input id="b-worm-price" type="number" step="0.01" min="0" placeholder="$ / hd" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Add Medication Entry to All Selected -->
-        <div class="space-y-2.5 bg-stone-50 border border-stone-200 rounded-xl p-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Medication Entry (appends to selected head)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <select id="b-med-inv" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
-              <option value="">— From On-Hand (optional) —</option>
-            </select>
-            <input id="b-med-date" type="date" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            <input id="b-med-type" type="text" placeholder="Medication name" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            <div class="flex gap-1.5">
-              <input id="b-med-ml" type="number" step="0.1" min="0" placeholder="mL" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-              <input id="b-med-price" type="number" step="0.01" min="0" placeholder="$ / hd" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            </div>
-          </div>
-          <input id="b-med-notes" type="text" placeholder="Optional medication note" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-        </div>
-
-        <!-- Add Vaccination Entry to All Selected -->
-        <div class="space-y-2.5 bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-ranch-800">Add Vaccination Entry (appends to selected head)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
-            <select id="b-vax-inv" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white">
-              <option value="">— From On-Hand (optional) —</option>
-            </select>
-            <input id="b-vax-date" type="date" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            <input id="b-vax-type" type="text" placeholder="e.g. Vista 5 SQ, 7-Way" class="px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            <div class="flex gap-1.5">
-              <input id="b-vax-ml" type="number" step="0.1" min="0" placeholder="mL" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-              <input id="b-vax-price" type="number" step="0.01" min="0" placeholder="$ / hd" class="w-1/2 px-2 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
-            </div>
-          </div>
-          <input id="b-vax-notes" type="text" placeholder="Optional lot #, booster date, or vaccine note" class="w-full px-2.5 py-1.5 text-xs border border-stone-300 rounded-lg bg-white" />
         </div>
       </form>
 
@@ -1123,7 +1017,7 @@ let state = {
   tagExpenses: [],
   gsheetUrl: '',
   lastSynced: '',
-  autoSyncSheets: false,
+  autoSync: false,
   sortBy: 'tag_desc',
   isSample: false
 };
@@ -1131,7 +1025,7 @@ let selectedIds = new Set();
 let chartProfit = null;
 let chartCosts = null;
 let currentFilteredIds = [];
-let _autoSyncTimer = null;
+let autoSyncTimer = null;
 
 function getSampleState() {
   return {
@@ -1191,7 +1085,7 @@ function getSampleState() {
     ],
     gsheetUrl: '',
     lastSynced: '',
-    autoSyncSheets: false,
+    autoSync: false,
     sortBy: 'tag_desc',
     isSample: true
   };
@@ -1209,56 +1103,19 @@ function loadState() {
       if (!Array.isArray(state.tagExpenses)) state.tagExpenses = [];
     } else {
       state = getSampleState();
-      saveState(true);
+      saveState();
     }
   } catch (e) {
     state = getSampleState();
   }
 }
 
-function scheduleAutoSyncSheets() {
-  if (!state.autoSyncSheets || !state.gsheetUrl || !state.gsheetUrl.includes('/exec')) return;
-  clearTimeout(_autoSyncTimer);
-  const statusEl = document.getElementById('gsheet-status');
-  if (statusEl) statusEl.textContent = 'Auto-saving to Google Sheets...';
-  _autoSyncTimer = setTimeout(() => {
-    pushToGoogleSheets(true);
-  }, 1500);
-}
-
-async function pushToGoogleSheets(silent = false) {
-  if (!state.gsheetUrl) {
-    if (!silent) alert('Paste your Google Apps Script /exec URL first.');
-    return;
-  }
-  const statusEl = document.getElementById('gsheet-status');
-  if (statusEl) statusEl.textContent = 'Syncing to Google Sheets...';
-  try {
-    const res = await fetch(state.gsheetUrl, {
-      method: 'POST',
-      body: JSON.stringify({
-        records: state.records.map(r => ({ ...r, calc: calcRecord(r) })),
-        inventory: state.inventory,
-        hayExpenses: state.hayExpenses,
-        tagExpenses: state.tagExpenses
-      })
-    });
-    const data = await res.json();
-    if (data.ok) {
-      state.lastSynced = data.syncedAt || new Date().toLocaleString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (statusEl) statusEl.textContent = `Last synced: ${state.lastSynced} (${data.count} head, ${state.inventory.length} meds)${silent ? ' · Auto-saved' : ''}`;
-    } else {
-      throw new Error(data.error || 'Sync failed');
-    }
-  } catch (err) {
-    if (statusEl) statusEl.textContent = 'Sync error: ' + err.message;
-  }
-}
-
-function saveState(skipAutoSync = false) {
+function saveState(triggerAutoSync = true) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (!skipAutoSync) scheduleAutoSyncSheets();
+  if (triggerAutoSync && state.autoSync && state.gsheetUrl && state.gsheetUrl.includes('/exec')) {
+    clearTimeout(autoSyncTimer);
+    autoSyncTimer = setTimeout(() => pushToGoogleSheets(true), 1500);
+  }
 }
 
 function money(v) {
@@ -1414,27 +1271,6 @@ function updateBatchDuplicateWarning() {
   if (window.lucide) lucide.createIcons();
 }
 
-function wireBatchInventoryPicker(selId, typeId, mlId, priceId, category) {
-  const sel = document.getElementById(selId);
-  const nameEl = document.getElementById(typeId);
-  const mlEl = document.getElementById(mlId);
-  const priceEl = document.getElementById(priceId);
-  if (!sel || !nameEl || !mlEl || !priceEl) return;
-
-  sel.innerHTML = buildInvSelectOptions(category);
-
-  const recalc = () => {
-    const opt = sel.selectedOptions[0];
-    if (!opt || !opt.value) return;
-    nameEl.value = opt.dataset.name || nameEl.value;
-    const ml = parseFloat(mlEl.value) || 0;
-    const perMl = parseFloat(opt.dataset.perml) || 0;
-    if (ml > 0 && perMl > 0) priceEl.value = (ml * perMl).toFixed(2);
-  };
-  sel.onchange = recalc;
-  mlEl.oninput = recalc;
-}
-
 /* ==================== STARTUP SYNC BANNER ==================== */
 function initStartupSyncBanner() {
   const banner = document.getElementById('startup-sync-banner');
@@ -1496,10 +1332,8 @@ function renderAll() {
   document.getElementById('nav-herd-count').textContent = state.records.length;
   document.getElementById('sample-banner').classList.toggle('hidden', !state.isSample);
   document.getElementById('gsheet-url').value = state.gsheetUrl || '';
+  document.getElementById('auto-sync-sheets').checked = !!state.autoSync;
   document.getElementById('gsheet-status').textContent = state.lastSynced ? `Last synced: ${state.lastSynced}` : 'Not synced yet.';
-
-  const autoSyncEl = document.getElementById('auto-sync-sheets');
-  if (autoSyncEl) autoSyncEl.checked = !!state.autoSyncSheets;
 
   const breedSel = document.getElementById('filter-breed');
   const curBreed = breedSel.value;
@@ -1736,15 +1570,12 @@ function renderHerd() {
 
 function renderHealth() {
   let medTotal = 0, medCount = 0, wormTotal = 0, wormCount = 0;
-  const medEntries = [];
-  const wormEntries = [];
-  const sickItems = [];
+  const medEntries = [], wormEntries = [], sickItems = [];
 
   state.records.forEach(r => {
     const label = `${r.tagColor ? r.tagColor + ' ' : ''}#${r.tagNumber}`;
     (r.medications || []).forEach(m => {
-      medTotal += Number(m.price || 0);
-      medCount++;
+      medTotal += Number(m.price || 0); medCount++;
       medEntries.push({
         id: r.id,
         label,
@@ -1757,8 +1588,7 @@ function renderHealth() {
       });
     });
     (r.wormings || []).forEach(w => {
-      wormTotal += Number(w.price || 0);
-      wormCount++;
+      wormTotal += Number(w.price || 0); wormCount++;
       wormEntries.push({
         id: r.id,
         label,
@@ -1778,7 +1608,7 @@ function renderHealth() {
   const sortByDateThenTag = (a, b) => {
     if (!a.date && b.date) return 1;
     if (a.date && !b.date) return -1;
-    const dateCmp = b.date.localeCompare(a.date); // swap a/b for oldest first
+    const dateCmp = b.date.localeCompare(a.date);
     if (dateCmp !== 0) return dateCmp;
     return String(a.tagNumber).localeCompare(String(b.tagNumber), undefined, { numeric: true, sensitivity: 'base' });
   };
@@ -1789,7 +1619,6 @@ function renderHealth() {
   const medItems = medEntries.map(m =>
     `<div class="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-stone-50 cursor-pointer" onclick="openAnimalModal('${m.id}')"><div><span class="font-bold">${m.label}</span> · ${m.type} (${m.amount})<div class="text-[10px] text-stone-500">${m.date || '—'} ${m.notes ? '· ' + m.notes : ''}</div></div><span class="font-semibold">${money(m.price)}</span></div>`
   );
-
   const wormItems = wormEntries.map(w =>
     `<div class="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-stone-50 cursor-pointer" onclick="openAnimalModal('${w.id}')"><div><span class="font-bold">${w.label}</span> · ${w.type} (${w.amount})<div class="text-[10px] text-stone-500">${w.date || '—'}</div></div><span class="font-semibold">${money(w.price)}</span></div>`
   );
@@ -1931,7 +1760,7 @@ function deleteTagExpense(id) {
   saveState(); renderTagExpenses();
 }
 
-/* ==================== ANIMAL MODAL & PREV/NEXT NAV ==================== */
+/* ==================== ANIMAL MODAL ==================== */
 function buildInvSelectOptions(category) {
   const items = state.inventory.filter(i => !category || i.category === category);
   return '<option value="">— Select from On-Hand —</option>' + items.map(i => {
@@ -2043,6 +1872,16 @@ function readFormToRecord() {
   };
 }
 
+function saveCurrentModalRecordSilently() {
+  const rec = readFormToRecord();
+  if (!rec.tagNumber) return;
+  const idx = state.records.findIndex(r => r.id === rec.id);
+  if (idx !== -1) state.records[idx] = rec;
+  else state.records.push(rec);
+  state.isSample = false;
+  saveState(false);
+}
+
 function updateLiveModalCalc() {
   const c = calcRecord(readFormToRecord());
   document.getElementById('live-dof').textContent = c.dof;
@@ -2125,38 +1964,17 @@ function openAnimalModal(id = '') {
   if (window.lucide) lucide.createIcons();
 }
 
-function navigateModal(delta) {
-  const currentId = document.getElementById('f-id').value;
-  if (!currentId) return;
-
-  const idx = currentFilteredIds.indexOf(currentId);
-  const nextIdx = idx + delta;
-  if (idx === -1 || nextIdx < 0 || nextIdx >= currentFilteredIds.length) return;
-
-  const rec = readFormToRecord();
-  if (String(rec.tagNumber || '').trim()) {
-    const recIdx = state.records.findIndex(r => r.id === rec.id);
-    if (recIdx !== -1) state.records[recIdx] = rec;
-    else state.records.push(rec);
-    state.isSample = false;
-    saveState();
-    renderAll();
-  }
-
-  openAnimalModal(currentFilteredIds[nextIdx]);
-}
-
 function closeAnimalModal() {
   document.getElementById('animal-modal').classList.add('hidden');
 }
 
-/* ==================== EXPORT / BACKUP ==================== */
+/* ==================== EXPORT / GOOGLE SHEETS ==================== */
 function exportExcel(records, filename) {
   const rows = records.map(r => {
     const c = calcRecord(r);
     return {
       'Ear Tag Type': r.tagType || '', 'Ear Tag Color': r.tagColor || '', 'Ear Tag Number': r.tagNumber || '',
-      'Sex': r.sex || '', 'Breed': r.breed || '', 'Color': r.color || '', 'Purchase Date': r.purchaseDate || '',
+      'Sex': r.sex || '', 'Breed': r.breed || '', 'Purchase Date': r.purchaseDate || '',
       'Purchase Wt': r.purchaseWt || '', 'Purchase Total': c.purchaseTotal,
       'Sale Date': r.saleDate || '', 'Sale Wt': r.saleWt || '', 'Sale Total': c.saleTotal,
       'Feed Cost': c.feedCost, 'Med Cost': c.medTotal, 'Worming Cost': c.wormingTotal,
@@ -2167,6 +1985,34 @@ function exportExcel(records, filename) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Cattle');
   XLSX.writeFile(wb, filename);
+}
+
+async function pushToGoogleSheets(silent = false) {
+  if (!state.gsheetUrl) {
+    if (!silent) alert('Paste your Google Apps Script /exec URL first.');
+    return;
+  }
+  const statusEl = document.getElementById('gsheet-status');
+  statusEl.textContent = silent ? 'Auto-saving to Google Sheets...' : 'Syncing to Google Sheets...';
+  try {
+    const res = await fetch(state.gsheetUrl, {
+      method: 'POST',
+      body: JSON.stringify({
+        records: state.records.map(r => ({ ...r, calc: calcRecord(r) })),
+        inventory: state.inventory,
+        hayExpenses: state.hayExpenses,
+        tagExpenses: state.tagExpenses
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      state.lastSynced = data.syncedAt || new Date().toLocaleString();
+      saveState(false);
+      statusEl.textContent = `Last synced: ${state.lastSynced} (${data.count} head)`;
+    } else throw new Error(data.error || 'Sync failed');
+  } catch (err) {
+    statusEl.textContent = 'Sync error: ' + err.message;
+  }
 }
 
 /* ==================== INIT & EVENT LISTENERS ==================== */
@@ -2181,8 +2027,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-view-herd-from-dash').addEventListener('click', () => switchTab('herd'));
   document.getElementById('btn-close-modal').addEventListener('click', closeAnimalModal);
   document.getElementById('btn-cancel-modal').addEventListener('click', closeAnimalModal);
-  document.getElementById('btn-prev-record').addEventListener('click', () => navigateModal(-1));
-  document.getElementById('btn-next-record').addEventListener('click', () => navigateModal(1));
+
+  document.getElementById('btn-prev-record').addEventListener('click', () => {
+    const curId = document.getElementById('f-id').value;
+    const idx = currentFilteredIds.indexOf(curId);
+    if (idx > 0) { saveCurrentModalRecordSilently(); openAnimalModal(currentFilteredIds[idx - 1]); }
+  });
+  document.getElementById('btn-next-record').addEventListener('click', () => {
+    const curId = document.getElementById('f-id').value;
+    const idx = currentFilteredIds.indexOf(curId);
+    if (idx !== -1 && idx < currentFilteredIds.length - 1) { saveCurrentModalRecordSilently(); openAnimalModal(currentFilteredIds[idx + 1]); }
+  });
 
   document.getElementById('btn-clear-sample').addEventListener('click', () => {
     if (!confirm('Clear starter sample data?')) return;
@@ -2190,7 +2045,6 @@ document.addEventListener('DOMContentLoaded', () => {
     saveState(); renderAll();
   });
 
-  // Filters & sort
   ['filter-search', 'filter-status', 'filter-sex', 'filter-breed', 'filter-sort'].forEach(id => {
     document.getElementById(id).addEventListener('input', renderHerd);
     document.getElementById(id).addEventListener('change', renderHerd);
@@ -2213,12 +2067,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btn-batch-clear').addEventListener('click', () => { selectedIds.clear(); renderHerd(); });
 
-  // Batch modal
   document.getElementById('btn-open-batch').addEventListener('click', () => {
     document.getElementById('batch-form').reset();
-    wireBatchInventoryPicker('b-worm-inv', 'b-worm-type', 'b-worm-ml', 'b-worm-price', 'Wormer');
-    wireBatchInventoryPicker('b-med-inv', 'b-med-type', 'b-med-ml', 'b-med-price', 'Medication');
-    wireBatchInventoryPicker('b-vax-inv', 'b-vax-type', 'b-vax-ml', 'b-vax-price', '');
     document.getElementById('batch-modal-count').textContent = selectedIds.size;
     updateBatchDuplicateWarning();
     document.getElementById('batch-modal').classList.remove('hidden');
@@ -2233,59 +2083,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const newType = document.getElementById('b-tag-type').value;
     const newYard = document.getElementById('b-purchase-yard').value.trim();
-    const newBreed = document.getElementById('b-breed').value.trim();
-    const newHideColor = document.getElementById('b-color').value.trim();
-
     const lStart = document.getElementById('b-lease-start').value;
     const lEnd = document.getElementById('b-lease-end').value;
     const lLoc = document.getElementById('b-lease-loc').value.trim();
     const lEarned = parseFloat(document.getElementById('b-lease-earned').value) || 0;
-
-    const wDate = document.getElementById('b-worm-date').value;
-    const wType = document.getElementById('b-worm-type').value.trim();
-    const wMl = document.getElementById('b-worm-ml').value.trim();
-    const wPrice = parseFloat(document.getElementById('b-worm-price').value) || 0;
-
-    const mDate = document.getElementById('b-med-date').value;
-    const mType = document.getElementById('b-med-type').value.trim();
-    const mMl = document.getElementById('b-med-ml').value.trim();
-    const mPrice = parseFloat(document.getElementById('b-med-price').value) || 0;
-    const mNotes = document.getElementById('b-med-notes').value.trim();
-
-    const vDate = document.getElementById('b-vax-date').value;
-    const vType = document.getElementById('b-vax-type').value.trim();
-    const vMl = document.getElementById('b-vax-ml').value.trim();
-    const vPrice = parseFloat(document.getElementById('b-vax-price').value) || 0;
-    const vNotes = document.getElementById('b-vax-notes').value.trim();
 
     state.records.forEach(r => {
       if (!selectedIds.has(r.id)) return;
       if (newType) r.tagType = newType;
       if (newColor) r.tagColor = newColor;
       if (newYard) r.purchaseYard = newYard;
-      if (newBreed) r.breed = newBreed;
-      if (newHideColor) r.color = newHideColor;
       if (lStart || lLoc || lEarned) {
         if (!Array.isArray(r.leases)) r.leases = [];
         r.leases.push({ startDate: lStart, endDate: lEnd, location: lLoc, earned: lEarned });
-      }
-      if (wDate || wType || wPrice) {
-        if (!Array.isArray(r.wormings)) r.wormings = [];
-        r.wormings.push({ date: wDate, type: wType, amount: wMl ? wMl + ' mL' : '', price: wPrice });
-      }
-      if (mDate || mType || mPrice) {
-        if (!Array.isArray(r.medications)) r.medications = [];
-        r.medications.push({ date: mDate, type: mType, amount: mMl ? mMl + ' mL' : '', price: mPrice, notes: mNotes });
-      }
-      if (vDate || vType || vPrice) {
-        if (!Array.isArray(r.medications)) r.medications = [];
-        r.medications.push({
-          date: vDate,
-          type: vType ? `[Vax] ${vType}` : '[Vax]',
-          amount: vMl ? vMl + ' mL' : '',
-          price: vPrice,
-          notes: vNotes
-        });
       }
     });
     saveState(); selectedIds.clear();
@@ -2293,7 +2103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderAll();
   });
 
-  // Animal modal dynamic fields & duplicate check
   ['f-tag-number', 'f-tag-color'].forEach(id => {
     const el = document.getElementById(id);
     el.addEventListener('input', updateDuplicateTagWarning);
@@ -2329,7 +2138,6 @@ document.addEventListener('DOMContentLoaded', () => {
     saveState(); closeAnimalModal(); renderAll();
   });
 
-  // Expenses forms
   document.getElementById('hay-form').addEventListener('submit', e => {
     e.preventDefault();
     state.hayExpenses.push({
@@ -2386,7 +2194,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTagExpenses();
   });
 
-  // Export & Backup
   document.getElementById('btn-export-xlsx').addEventListener('click', () => exportExcel(state.records, 'jr-stocker-cattle.xlsx'));
   document.getElementById('btn-export-xlsx-inline').addEventListener('click', () => exportExcel(getFilteredAndSortedRecords(), 'jr-stocker-cattle-filtered.xlsx'));
   document.getElementById('btn-export-breeding-xlsx').addEventListener('click', () => exportExcel(state.records.filter(r => r.retainedForBreeding), 'jr-breeding-heifers.xlsx'));
@@ -2398,25 +2205,18 @@ document.addEventListener('DOMContentLoaded', () => {
     a.click();
   });
 
-  // Google Sheets URL, Autosave & Sync buttons
-  const autoSyncEl = document.getElementById('auto-sync-sheets');
-  if (autoSyncEl) {
-    autoSyncEl.checked = !!state.autoSyncSheets;
-    autoSyncEl.addEventListener('change', () => {
-      state.autoSyncSheets = autoSyncEl.checked;
-      saveState(true);
-      if (state.autoSyncSheets) scheduleAutoSyncSheets();
-    });
-  }
-
+  document.getElementById('auto-sync-sheets').addEventListener('change', e => {
+    state.autoSync = !!e.target.checked;
+    saveState(false);
+  });
   document.getElementById('btn-save-gsheet-url').addEventListener('click', () => {
     state.gsheetUrl = document.getElementById('gsheet-url').value.trim();
-    saveState(true);
+    saveState(false);
     document.getElementById('gsheet-status').textContent = 'URL saved.';
   });
   document.getElementById('btn-reset-gsheet').addEventListener('click', () => {
-    state.gsheetUrl = ''; state.lastSynced = ''; state.autoSyncSheets = false;
-    saveState(true); renderAll();
+    state.gsheetUrl = ''; state.lastSynced = '';
+    saveState(false); renderAll();
   });
   document.getElementById('btn-push-gsheet').addEventListener('click', () => pushToGoogleSheets(false));
   document.getElementById('btn-sync-quick').addEventListener('click', () => pushToGoogleSheets(false));
@@ -2434,7 +2234,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (Array.isArray(data.tagExpenses)) state.tagExpenses = data.tagExpenses;
         state.lastSynced = data.syncedAt || new Date().toLocaleString();
         state.isSample = false;
-        saveState(true); renderAll();
+        saveState(false); renderAll();
       } else throw new Error(data.error || 'Load failed');
     } catch (err) {
       document.getElementById('gsheet-status').textContent = 'Load error: ' + err.message;
@@ -2444,3 +2244,220 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+```[cite: 2]
+
+---
+
+### 2. Full `Code.gs` (Google Apps Script)
+Paste this into **Extensions → Apps Script** inside your Google Sheet, then deploy as **Web app → Execute as: Me → Who has access: Anyone** (or update your existing deployment to a **New version**)[cite: 4, 6]:
+
+```javascript
+// JR Stocker and Lease Cattle - Google Apps Script Web App
+// Deploy as: Web app -> Execute as: Me -> Who has access: Anyone
+// Features:
+// 1. Chunked _BackupJSON across rows (avoids 50,000-char cell limit)
+// 2. Chunked _ExtrasJSON across rows for inventory, hayExpenses, and tagExpenses
+// 3. Uses calculated r.calc.* totals for Purchase, Sale, and Feed Cost
+// 4. Bulk setValues() writes + try/catch JSON error reporting + Last Synced timestamp
+// 5. Verified 49-column headers aligned 1-to-1 with Summary tab formulas
+// 6. Medications & Worming tabs sorted by Date (newest first), then Ear Tag #
+
+function getOrCreateSheet_(ss, name) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  return sheet;
+}
+
+function writeChunkedJSON_(ss, sheetName, data, syncedAt) {
+  const sheet = getOrCreateSheet_(ss, sheetName);
+  sheet.clearContents();
+  const jsonStr = JSON.stringify(data);
+  const CHUNK = 45000;
+  const chunks = [];
+  for (let i = 0; i < jsonStr.length; i += CHUNK) {
+    chunks.push([jsonStr.slice(i, i + CHUNK)]);
+  }
+  if (!chunks.length) chunks.push(['[]']);
+  sheet.getRange(1, 1, chunks.length, 1).setValues(chunks);
+  sheet.getRange(1, 2).setValue(syncedAt);
+}
+
+function readChunkedJSON_(ss, sheetName, fallback) {
+  const sheet = ss.getSheetByName(sheetName);
+  let raw = fallback;
+  let syncedAt = '';
+  if (sheet && sheet.getLastRow() >= 1) {
+    const vals = sheet.getRange(1, 1, sheet.getLastRow(), 1).getValues();
+    raw = vals.map(row => row[0] || '').join('') || fallback;
+    syncedAt = String(sheet.getRange(1, 2).getValue() || '');
+  }
+  return { parsed: JSON.parse(raw), syncedAt: syncedAt };
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const records = Array.isArray(payload.records) ? payload.records : [];
+    const inventory = Array.isArray(payload.inventory) ? payload.inventory : [];
+    const hayExpenses = Array.isArray(payload.hayExpenses) ? payload.hayExpenses : [];
+    const tagExpenses = Array.isArray(payload.tagExpenses) ? payload.tagExpenses : [];
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) {
+      throw new Error('No active spreadsheet attached. Open Extensions > Apps Script from inside your Google Sheet.');
+    }
+
+    const headers = [
+      'ID','Ear Tag Type','Ear Tag Color','Ear Tag Number','Pasture Raised','Birth Date','Pasture Source',
+      'Purchase Date','Purchase Sale Yard','Back Tag Number','Sex','Retained for Breeding','Purchase Wt (lb)',
+      'Purchase $/lb','Total Purchase Price','Breed','Color','Description','Horns',
+      'Sale Date','Sale Wt (lb)','Sale $/lb','Sale Price','Sale Commission',
+      'Days on Feed','Weight Gain (lb)','Feed Type','Feed Price','Supplement Type','Supplement Price','Grain Type','Grain Price','Feed Cost','Total Worming Cost','Total Med Cost',
+      'Total Lease Earned','Profit (Med/Worm/Feed)','Profit (+ Lease)',
+      'Death Loss','Death Loss Price','Salvage','Salvage Price','Salvage Reason','Sickness Notes',
+      'Going to Beef Sales','Slaughter Date','Beef Buyer','Beef Live Wt (lb)','Beef Hanging Wt (lb)'
+    ];
+
+    const rows = records.map(r => {
+      const c = r.calc || {};
+      const purchaseTotal = c.purchaseTotal !== undefined ? Number(c.purchaseTotal || 0) : Number(r.purchaseTotal || 0);
+      const saleTotal = c.saleTotal !== undefined ? Number(c.saleTotal || 0) : Number(r.saleTotal || 0);
+      const feedCost = c.feedCost !== undefined ? Number(c.feedCost || 0) : Number(r.feedCost || 0);
+      return [
+        r.id || '', r.tagType || '', r.tagColor || '', r.tagNumber || '', r.pastureRaised ? 'Yes' : 'No', r.birthDate || '', r.pastureSource || '',
+        r.purchaseDate || '', r.purchaseYard || '', r.backTag || '', r.sex || '', r.retainedForBreeding ? 'Yes' : 'No', r.purchaseWt === '' ? '' : Number(r.purchaseWt || 0),
+        r.purchasePriceLb === '' ? '' : Number(r.purchasePriceLb || 0), purchaseTotal, r.breed || '', r.color || '', r.description || '', r.horns ? 'Yes' : 'No',
+        r.saleDate || '', r.saleWt === '' ? '' : Number(r.saleWt || 0), r.salePriceLb === '' ? '' : Number(r.salePriceLb || 0), saleTotal, Number(r.saleComm || 0),
+        Number(c.dof || 0), Number(c.weightGain || 0), r.feedType || '', Number(r.feedPrice || 0), r.supplementType || '', Number(r.supplementPrice || 0), r.grainType || '', Number(r.grainPrice || 0), feedCost, Number(c.wormingTotal || 0), Number(c.medTotal || 0),
+        Number(c.leaseTotal || 0), Number(c.profitNoLease || 0), Number(c.profitWithLease || 0),
+        r.deathLoss ? 'Yes' : 'No', Number(r.deathLossPrice || 0), r.salvage ? 'Yes' : 'No',
+        Number(r.salvagePrice || 0), r.salvageReason || '', r.sicknessNotes || '',
+        r.beefSales ? 'Yes' : 'No', r.slaughterDate || '', r.beefBuyer || '', r.beefLiveWt === '' ? '' : Number(r.beefLiveWt || 0), r.beefHangingWt === '' ? '' : Number(r.beefHangingWt || 0)
+      ];
+    });
+
+    const cattleSheet = getOrCreateSheet_(ss, 'Cattle');
+    cattleSheet.clearContents();
+    cattleSheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    if (rows.length) cattleSheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+
+    const sortDateThenTag = (a, b) => {
+      const da = String(a[2] || ''), db = String(b[2] || '');
+      if (!da && db) return 1;
+      if (da && !db) return -1;
+      const cmp = db.localeCompare(da);
+      if (cmp !== 0) return cmp;
+      return String(a[1] || '').localeCompare(String(b[1] || ''), undefined, { numeric: true, sensitivity: 'base' });
+    };
+
+    const wormData = [];
+    records.forEach(r => (r.wormings || []).forEach(w =>
+      wormData.push([r.id || '', r.tagNumber || '', w.date || '', w.type || '', w.amount || '', Number(w.price || 0)])
+    ));
+    wormData.sort(sortDateThenTag);
+    const wormRows = [['Animal ID','Ear Tag #','Date','Type','Amount','Price'], ...wormData];
+    const wormSheet = getOrCreateSheet_(ss, 'Worming');
+    wormSheet.clearContents();
+    wormSheet.getRange(1, 1, wormRows.length, 6).setValues(wormRows);
+
+    const medData = [];
+    records.forEach(r => (r.medications || []).forEach(m =>
+      medData.push([r.id || '', r.tagNumber || '', m.date || '', m.type || '', m.amount || '', Number(m.price || 0), m.notes || ''])
+    ));
+    medData.sort(sortDateThenTag);
+    const medRows = [['Animal ID','Ear Tag #','Date','Type','Amount','Price','Notes'], ...medData];
+    const medSheet = getOrCreateSheet_(ss, 'Medications');
+    medSheet.clearContents();
+    medSheet.getRange(1, 1, medRows.length, 7).setValues(medRows);
+
+    const leaseRows = [['Animal ID','Ear Tag #','Start Date','End Date','Location','Money Earned','Notes']];
+    records.forEach(r => (r.leases || []).forEach(l =>
+      leaseRows.push([r.id || '', r.tagNumber || '', l.startDate || '', l.endDate || '', l.location || '', Number(l.earned || 0), l.notes || ''])
+    ));
+    const leaseSheet = getOrCreateSheet_(ss, 'Leases');
+    leaseSheet.clearContents();
+    leaseSheet.getRange(1, 1, leaseRows.length, 7).setValues(leaseRows);
+
+    const syncedAt = new Date().toLocaleString();
+    const sumSheet = getOrCreateSheet_(ss, 'Summary');
+    sumSheet.clearContents();
+    const sumRows = [
+      ['Metric','Value'],
+      ['Last Synced', syncedAt],
+      ['Total Head Tracked','=COUNTA(Cattle!D2:D)'],
+      ['Pasture Raised','=COUNTIF(Cattle!E2:E,"Yes")'],
+      ['Retained for Breeding','=COUNTIF(Cattle!L2:L,"Yes")'],
+      ['Death Losses','=COUNTIF(Cattle!AM2:AM,"Yes")'],
+      ['Salvaged Head','=COUNTIF(Cattle!AO2:AO,"Yes")'],
+      ['Going to Beef Sales','=COUNTIF(Cattle!AS2:AS,"Yes")'],
+      ['Total Purchase Cost','=SUM(Cattle!O2:O)'],
+      ['Total Feed Cost','=SUM(Cattle!AG2:AG)'],
+      ['Total Worming Cost','=SUM(Cattle!AH2:AH)'],
+      ['Total Medication Cost','=SUM(Cattle!AI2:AI)'],
+      ['Total Lease Earned','=SUM(Cattle!AJ2:AJ)'],
+      ['Total Profit (Med/Worm/Feed)','=SUM(Cattle!AK2:AK)'],
+      ['Total Profit (+ Lease)','=SUM(Cattle!AL2:AL)'],
+      ['Inventory Bottles Logged', inventory.length],
+      ['Hay Purchases Logged', hayExpenses.length],
+      ['Tag Purchases Logged', tagExpenses.length]
+    ];
+    sumSheet.getRange(1, 1, sumRows.length, 2).setValues(sumRows);
+
+    writeChunkedJSON_(ss, '_BackupJSON', records, syncedAt);
+    writeChunkedJSON_(ss, '_ExtrasJSON', {
+      inventory: inventory,
+      hayExpenses: hayExpenses,
+      tagExpenses: tagExpenses
+    }, syncedAt);
+
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      count: records.length,
+      inventoryCount: inventory.length,
+      hayCount: hayExpenses.length,
+      tagCount: tagExpenses.length,
+      syncedAt: syncedAt
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: false,
+      error: err.message
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) throw new Error('No active spreadsheet attached.');
+
+    const backupData = readChunkedJSON_(ss, '_BackupJSON', '[]');
+    const extrasData = readChunkedJSON_(ss, '_ExtrasJSON', '{}');
+    const records = Array.isArray(backupData.parsed) ? backupData.parsed : [];
+    const extras = extrasData.parsed && typeof extrasData.parsed === 'object' ? extrasData.parsed : {};
+
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      count: records.length,
+      syncedAt: backupData.syncedAt || extrasData.syncedAt || '',
+      records: records,
+      inventory: Array.isArray(extras.inventory) ? extras.inventory : [],
+      hayExpenses: Array.isArray(extras.hayExpenses) ? extras.hayExpenses : [],
+      tagExpenses: Array.isArray(extras.tagExpenses) ? extras.tagExpenses : []
+    })).setMimeType(ContentService.MimeType.JSON);
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: false,
+      error: err.message,
+      records: [],
+      inventory: [],
+      hayExpenses: [],
+      tagExpenses: []
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+```[cite: 6]
